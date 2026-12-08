@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type Alert,
   type AlertId,
+  alertsByWeek,
   announcementReference,
   DEFAULT_THRESHOLDS,
   nextWeekAnnouncement,
@@ -143,6 +144,20 @@ describe("weekAlerts", () => {
 
     // Then
     expect(byId(alerts).rest).toMatchObject({ value: 1, level: "orange" });
+  });
+});
+
+describe("alertsByWeek", () => {
+  it("whenAlertsByWeek_thenFlagsLightWeeksAndCountsSinceTheLast", () => {
+    // Given
+    const facts = history();
+
+    // When
+    const byWeek = alertsByWeek(facts, t);
+
+    // Then
+    expect(byWeek.map((entry) => entry.light)).toEqual([false, false, false, false, true, false, false, false, false]);
+    expect(byId(byWeek[8].alerts).light.value).toBe(4);
   });
 });
 

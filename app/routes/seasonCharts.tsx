@@ -8,10 +8,9 @@ import { type Phase, type SeasonColumn, SeasonWeeks } from "~/components/dashboa
 import { SectionLabel } from "~/components/dashboard/ui";
 import {
   type Alert,
+  alertsByWeek,
   buildWeekFacts,
-  lightWeeks,
   readThresholds,
-  weekAlerts,
   type WeekRuns,
   weekStatus,
   type WeekStatus,
@@ -87,10 +86,10 @@ export async function loader({ params }: { params: { year?: string } }) {
             if (list) runs[monday] = { duration: list.duration ?? [], startTimeLocal: list.startTimeLocal };
           });
           const facts = buildWeekFacts(index, sums, daily, runs, today);
-          const light = lightWeeks(facts, thresholds);
+          const byWeek = alertsByWeek(facts, thresholds);
           let weeks = facts.flatMap((week, i): SeasonWeek[] => {
             if (week.monday < season.from || week.monday > season.to) return [];
-            const alerts = weekAlerts(facts, i, thresholds);
+            const { alerts, light } = byWeek[i];
             return [
               {
                 monday: week.monday,
@@ -98,7 +97,7 @@ export async function loader({ params }: { params: { year?: string } }) {
                 elevation: week.elevation,
                 status: weekStatus(alerts),
                 alerts: alerts.filter((alert) => alert.level !== "ok"),
-                light: light[i],
+                light,
               },
             ];
           });
@@ -263,13 +262,7 @@ function subtitle(plan: boolean, weeks: SeasonWeek[], today: string): string | n
 }
 
 export default function SeasonCharts() {
-  const { data, year, plan, today, lastYear } = useLoaderData() as {
-    data: Promise<SeasonData>;
-    year: number;
-    plan: boolean;
-    today: string;
-    lastYear: number;
-  };
+  const { data, year, plan, today, lastYear } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const open = (monday: string) => navigate(weekChartsPath(monday));
   const planSubtitle = plan ? subtitle(true, [], today) : null;

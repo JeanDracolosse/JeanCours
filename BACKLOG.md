@@ -8,7 +8,6 @@ The site is used on a computer, for analysis and for the Sunday review. Theme fo
 
 - [ ] Backend: one weekly route with the longest run and the days with a run, to replace the per-week `/metricsByActivity` calls (~10 on the week page, one per week on the season page)
 - [ ] « Blessure » mark on the season without a plan (in the design canvas): needs a source (no injury data today), so left out
-- [ ] Remove the `highcharts`, `highcharts-react-official` and `remix-utils` dependencies: no chart uses them since the week and season redesign
 - [ ] Add the alert variables of `.env.example` on Vercel
 - [ ] Monday effect: an unfinished week's CTL change can be negative early on and count toward « Baisse de forme »
 - [ ] More Vitest: `utils/plan.ts` (`planWeekFor`, `daysToRace`, `resolveSession`), `utils/season.ts`, `buildWeekFacts`

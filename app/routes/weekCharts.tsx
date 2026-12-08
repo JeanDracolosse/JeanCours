@@ -6,22 +6,20 @@ import { NextWeekWarnings, WeekAlerts } from "~/components/dashboard/alertCards"
 import { ProgressCard } from "~/components/dashboard/progressCard";
 import { SessionBlocks } from "~/components/dashboard/sessionBlocks";
 import { SectionLabel, StatusPill } from "~/components/dashboard/ui";
-import type { PlanWeek } from "~/interfaces";
 import {
   type Alert,
   type AlertLevel,
+  alertsByWeek,
   announcementReference,
-  type AlertThresholds,
   buildWeekFacts,
   nextWeekAnnouncement,
   readThresholds,
-  weekAlerts,
   type WeekRuns,
   weekStatus,
   type WeekStatus,
 } from "~/utils/alerts";
 import { formatHoursMinutes, formatMeters as meters, monthDate } from "~/utils/formatters";
-import { addDays, isoWeekRange, shiftIsoWeek } from "~/utils/isoWeek";
+import { addDays, isoWeekRange, shiftIsoWeek, weekChartsPath } from "~/utils/isoWeek";
 import {
   getIndex,
   getMetricByActivity,
@@ -85,10 +83,9 @@ export async function loader({ params }: { params: { year: string; week: string 
     const facts = buildWeekFacts(index, sums, daily, runs, today);
     const i = facts.findIndex((entry) => entry.monday === range.from);
     if (i === -1) throw new Error("Semaine absente des données");
-    const alerts = weekAlerts(facts, i, thresholds);
-    const strip = Array.from({ length: STRIP_WEEKS }, (_, k) => i - STRIP_WEEKS + 1 + k).map((k) =>
-      k >= 0 ? weekAlerts(facts, k, thresholds) : null
-    );
+    const byWeek = alertsByWeek(facts.slice(0, i + 1), thresholds);
+    const alerts = byWeek[i].alerts;
+    const strip = Array.from({ length: STRIP_WEEKS }, (_, k) => byWeek[i - STRIP_WEEKS + 1 + k]?.alerts);
     const history = Object.fromEntries(
       alerts.map((alert, a) => [alert.id, strip.map((weekly) => weekly?.[a].level ?? "ok")])
     );
@@ -115,7 +112,7 @@ export async function loader({ params }: { params: { year: string; week: string 
     };
   });
 
-  return { data, plan: planWeekFor(range.from) ?? null, nextPlan, thresholds, today, monday: range.from, year, week };
+  return { data, plan: planWeekFor(range.from) ?? null, nextPlan, thresholds, today, monday: range.from };
 }
 
 export const meta = ({ params }: { params: { year: string; week: string } }) => [
@@ -133,20 +130,10 @@ function ErrorElement() {
 }
 
 export default function WeekCharts() {
-  const { data, plan, nextPlan, thresholds, today, monday, year, week } = useLoaderData() as {
-    data: Promise<WeekData>;
-    plan: PlanWeek | null;
-    nextPlan: PlanWeek | null;
-    thresholds: AlertThresholds;
-    today: string;
-    monday: string;
-    year: number;
-    week: number;
-  };
+  const { data, plan, nextPlan, thresholds, today, monday } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const goToWeek = (delta: number) => {
-    const target = shiftIsoWeek(year, week, delta);
-    navigate(`/weekCharts/${target.year}/${target.week}`);
+    navigate(weekChartsPath(addDays(monday, 7 * delta)));
   };
   // A week still to come has no data: no status, no alerts.
   const started = monday <= today;

@@ -2,7 +2,6 @@
 import type { DataSeriesType, MetricValue, TrainingLoadDaysType } from "~/interfaces";
 import { addDays } from "./isoWeek";
 import { isExceptionalWeek, planWeekFor } from "./plan";
-import { daysBetween } from "./weekSeries";
 
 export type AlertThresholds = {
   peakOrange: number;
@@ -105,14 +104,23 @@ export function buildWeekFacts(
   runs: Record<string, WeekRuns>,
   today: string
 ): WeekFacts[] {
-  const known = daysBetween(daily, "0000-01-01", today);
-  const lastOf = <T>(values: T[]): T | null => (values.length ? values[values.length - 1] : null);
+  // Position of each known day in `daily`.
+  const position = new Map<string, number>();
+  daily.date.forEach((date, k) => {
+    if (date.slice(0, 10) <= today) position.set(date.slice(0, 10), k);
+  });
+  const weekDays = (last: string) => [-6, -5, -4, -3, -2, -1, 0].map((d) => addDays(last, d));
+  // Position of the last known day of the 7 ending on `last`.
+  const lastKnown = (last: string) =>
+    weekDays(last)
+      .reverse()
+      .map((day) => position.get(day))
+      .find((k) => k !== undefined) ?? null;
   return index.map((date, i) => {
     const monday = date.slice(0, 10);
     const sunday = addDays(monday, 6);
-    const days = daysBetween(known, monday, sunday);
-    const before = daysBetween(known, addDays(monday, -7), addDays(monday, -1));
-    const lastDay = lastOf(days.date.map((day) => day.slice(0, 10)));
+    const last = lastKnown(sunday);
+    const before = lastKnown(addDays(monday, -1));
     const week = runs[monday];
     const ran = new Set(week?.startTimeLocal.map((start) => start.slice(0, 10)) ?? []);
     const plan = planWeekFor(monday);
@@ -121,11 +129,17 @@ export function buildWeekFacts(
       hours: (sums.duration?.[i] ?? 0) / 3600,
       elevation: sums.elevationGain?.[i] ?? 0,
       longest: week ? Math.max(0, ...week.duration.map((value) => value ?? 0)) / 3600 : null,
-      ctl: lastOf(days.ctl),
-      atl: lastOf(days.atl),
-      ctlBefore: lastOf(before.ctl),
-      loads7: lastDay ? daysBetween(known, addDays(lastDay, -6), lastDay).tss : [],
-      restDays: week ? [0, 1, 2, 3, 4, 5, 6].filter((d) => !ran.has(addDays(monday, d))).length : null,
+      ctl: last === null ? null : daily.ctl[last],
+      atl: last === null ? null : daily.atl[last],
+      ctlBefore: before === null ? null : daily.ctl[before],
+      loads7:
+        last === null
+          ? []
+          : weekDays(daily.date[last].slice(0, 10)).flatMap((day) => {
+              const k = position.get(day);
+              return k === undefined ? [] : [daily.tss[k]];
+            }),
+      restDays: week ? weekDays(sunday).filter((day) => !ran.has(day)).length : null,
       finished: sunday < today,
       exceptional: plan !== undefined && isExceptionalWeek(plan),
     };
@@ -148,8 +162,6 @@ export type Alert = {
   // Peaks only: the amount compared (hours, or meters for D+).
   amount?: number;
 };
-
-export const PEAK_IDS: AlertId[] = ["hours", "dplus", "long"];
 
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
@@ -180,77 +192,76 @@ function peak(
   return { ...finalize(id, change, level, exceptional, asleep), amount: value };
 }
 
-// The 4 weeks before week i, or null when the history is shorter.
-function previous4(facts: WeekFacts[], i: number): WeekFacts[] | null {
-  return i >= 4 ? facts.slice(i - 4, i) : null;
-}
+type PeakTarget = Pick<WeekFacts, "hours" | "elevation" | "longest" | "exceptional">;
 
-const hoursChange = (facts: WeekFacts[], i: number) => {
-  const before = previous4(facts, i);
-  return before ? changePercent(facts[i].hours, mean(before.map((week) => week.hours))) : null;
-};
-
-// A light week: finished, and 25 % (LIGHT_WEEK_BELOW) under the average of the 4 weeks before.
-function isLight(facts: WeekFacts[], i: number, t: AlertThresholds): boolean {
-  const change = hoursChange(facts, i);
-  return facts[i].finished && change !== null && change < t.lightWeekBelow * 100;
+/**
+ * Hours, D+ and longest run against the 4 weeks before (average, and max for the longest run).
+ * @param before The 4 weeks before, or null when the history is shorter.
+ */
+function peakAlerts(target: PeakTarget, before: WeekFacts[] | null, t: AlertThresholds): Alert[] {
+  const averageHours = before ? mean(before.map((week) => week.hours)) : null;
+  const averageElevation = before ? mean(before.map((week) => week.elevation)) : null;
+  const longest = before?.map((week) => week.longest).filter((value): value is number => value !== null) ?? [];
+  const referenceLongest = longest.length ? Math.max(...longest) : null;
+  return [
+    peak("hours", target.hours, averageHours, averageHours, target.exceptional, t),
+    peak("dplus", target.elevation, averageElevation, averageHours, target.exceptional, t),
+    target.longest === null
+      ? finalize("long", null, "ok", target.exceptional)
+      : peak("long", target.longest, referenceLongest, averageHours, target.exceptional, t),
+  ];
 }
 
 const ctlChange = (week: WeekFacts) =>
   week.ctl === null || week.ctlBefore === null ? null : week.ctl - week.ctlBefore;
 
+/** The alerts of every week, with its light-week flag. */
+export type WeekAlerts = { alerts: Alert[]; light: boolean };
+
 /**
- * Light weeks of a history, from the weekly hours.
- * @returns One flag per week.
+ * The 10 alerts of every week of a history, in one pass.
+ * @param facts Weekly history, oldest first; a week's alerts read up to about 12 weeks before it.
  */
-export function lightWeeks(facts: WeekFacts[], t: AlertThresholds): boolean[] {
-  return facts.map((_, i) => isLight(facts, i, t));
+export function alertsByWeek(facts: WeekFacts[], t: AlertThresholds): WeekAlerts[] {
+  let streak = 0;
+  let drop = 0;
+  let lastLight = -1;
+  return facts.map((week, i) => {
+    const before = i >= 4 ? facts.slice(i - 4, i) : null;
+    const change = before ? changePercent(week.hours, mean(before.map((entry) => entry.hours))) : null;
+    // A light week: finished, and 25 % (LIGHT_WEEK_BELOW) under the average of the 4 weeks before.
+    const light = week.finished && change !== null && change < t.lightWeekBelow * 100;
+    if (light) lastLight = i;
+    streak = change !== null && change > t.streakAbove * 100 ? streak + 1 : 0;
+    const ramp = ctlChange(week);
+    // Light weeks neither count in nor break a drop.
+    if (!light) drop = ramp !== null && ramp < 0 ? drop + 1 : 0;
+    // Weeks before the 5th can't be judged light (no 4-week reference). Without a light week among the judged ones,
+    // the gap is only known to be at least their number: kept when that already reaches the threshold.
+    const judged = i - 3;
+    const sinceLight = lastLight >= 0 ? i - lastLight : judged >= t.lightWeekMaxGap ? judged : null;
+    return { alerts: alertsOf(week, before, streak, ramp, drop, sinceLight, t), light };
+  });
 }
 
-/**
- * The 10 alerts of week i.
- * @param facts Weekly history, oldest first; the alerts read up to about 12 weeks before week i.
- * @param i Position of the week in `facts`.
- */
+/** The 10 alerts of week i; prefer `alertsByWeek` for several weeks of the same history. */
 export function weekAlerts(facts: WeekFacts[], i: number, t: AlertThresholds): Alert[] {
-  const week = facts[i];
+  return alertsByWeek(facts.slice(0, i + 1), t)[i].alerts;
+}
+
+function alertsOf(
+  week: WeekFacts,
+  before: WeekFacts[] | null,
+  streak: number,
+  ramp: number | null,
+  drop: number,
+  sinceLight: number | null,
+  t: AlertThresholds
+): Alert[] {
   const exceptional = week.exceptional;
-  const before = previous4(facts, i);
-  const averageHours = before ? mean(before.map((entry) => entry.hours)) : null;
-  const averageElevation = before ? mean(before.map((entry) => entry.elevation)) : null;
-  const longestBefore = before?.map((entry) => entry.longest).filter((value): value is number => value !== null);
-  const referenceLongest = longestBefore && longestBefore.length ? Math.max(...longestBefore) : null;
-
-  let streak = 0;
-  for (let k = i; k >= 0; k--) {
-    const change = hoursChange(facts, k);
-    if (change === null || change <= t.streakAbove * 100) break;
-    streak++;
-  }
-
   const tsb = week.ctl === null || week.atl === null ? null : week.ctl - week.atl;
-  const ramp = ctlChange(week);
-
-  let drop = 0;
-  for (let k = i; k >= 0; k--) {
-    if (isLight(facts, k, t)) continue;
-    const change = ctlChange(facts[k]);
-    if (change === null || change >= 0) break;
-    drop++;
-  }
-
-  // Weeks before the 5th can't be judged light (no 4-week reference). Without a light week among the judged ones, the
-  // gap is only known to be at least their number: kept when that already reaches the threshold.
-  let sinceLight: number | null = 0;
-  while (sinceLight <= i - 4 && !isLight(facts, i - sinceLight, t)) sinceLight++;
-  if (sinceLight > i - 4 && sinceLight < t.lightWeekMaxGap) sinceLight = null;
-
   return [
-    peak("hours", week.hours, averageHours, averageHours, exceptional, t),
-    peak("dplus", week.elevation, averageElevation, averageHours, exceptional, t),
-    week.longest === null
-      ? finalize("long", null, "ok", exceptional)
-      : peak("long", week.longest, referenceLongest, averageHours, exceptional, t),
+    ...peakAlerts(week, before, t),
     finalize("streak", streak, streak >= t.streakWeeks ? "red" : "ok", exceptional),
     finalize(
       "tsb",
@@ -310,13 +321,8 @@ export function announcementReference(facts: WeekFacts[], i: number): WeekFacts[
   return facts.slice(Math.max(0, end - 4), end);
 }
 
-export type PlannedWeek = {
-  hours: number;
-  elevation: number;
-  // Longest planned run in hours; null when the plan doesn't say.
-  longest: number | null;
-  exceptional: boolean;
-};
+// Longest planned run in hours; null when the plan doesn't say.
+export type PlannedWeek = PeakTarget;
 
 /**
  * The peak alerts the next week's plan would raise, against the 4 last weeks done.
@@ -326,25 +332,7 @@ export type PlannedWeek = {
  */
 export function nextWeekAnnouncement(planned: PlannedWeek, last4: WeekFacts[], t: AlertThresholds): Alert[] {
   if (last4.length < 4) return [];
-  const averageHours = mean(last4.map((week) => week.hours));
-  const longest = last4.map((week) => week.longest).filter((value): value is number => value !== null);
-  const alerts = [
-    peak("hours", planned.hours, averageHours, averageHours, planned.exceptional, t),
-    peak("dplus", planned.elevation, mean(last4.map((week) => week.elevation)), averageHours, planned.exceptional, t),
-    ...(planned.longest === null
-      ? []
-      : [
-          peak(
-            "long",
-            planned.longest,
-            longest.length ? Math.max(...longest) : null,
-            averageHours,
-            planned.exceptional,
-            t
-          ),
-        ]),
-  ];
-  return alerts.filter((alert) => alert.level !== "ok");
+  return peakAlerts(planned, last4, t).filter((alert) => alert.level !== "ok");
 }
 
 export type AlertKind = "pct" | "weeks" | "days" | "decimal" | "delta" | "number";
