@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { PLAN } from "./plan";
-import { danielsText, longRunHours, longText, remainingElevation, remainingFooting, weekBlocks } from "./sessions";
+import type { StrengthLibrary } from "~/interfaces";
+import { planFor } from "./plan";
+import {
+  danielsText,
+  longRunHours,
+  longText,
+  remainingElevation,
+  remainingFooting,
+  strengthItem,
+  weekBlocks,
+} from "./sessions";
 
-const planWeek = (number: number) => PLAN[number - 1];
+const planWeek = (number: number) => planFor(2027)!.weeks[number - 1];
 
 describe("remainingFooting", () => {
   it("whenRemainingFooting_thenSubtractsDanielsAndLongRun", () => {
@@ -104,6 +113,25 @@ describe("short texts", () => {
 
     // Then
     expect(hours).toEqual([[2.25, 1.25], [11], []]);
+  });
+});
+
+describe("strengthItem", () => {
+  it("whenStrengthItem_thenVersionsShowTheirFamilyAndVariantsTheirName", () => {
+    // Given
+    const library: StrengthLibrary = {
+      sessions: [{ id: "A-2", title: "Séance A", duration: "≈ 50 min", exercises: [] }],
+      variants: {
+        A_legere: { base: "A-2", label: "A légère" },
+        A_debut: { base: "A-2", label: "Début de A", blocks: [1] },
+      },
+    };
+
+    // When
+    const texts = ["A-2", "A_legere", "A_debut"].map((id) => strengthItem(library, id).text);
+
+    // Then
+    expect(texts).toEqual(["A · 50 min", "A légère · 50 min", "A debut · 50 min"]);
   });
 });
 

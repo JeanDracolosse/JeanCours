@@ -62,7 +62,7 @@ export default function WeekCharts() {
   // A week still to come has no data: no status, no alerts.
   const started = monday <= today;
   // Days to the race from today in the current week, from the Monday in any other.
-  const subtitle = plan ? planLine(plan.week, started && today <= addDays(monday, 6) ? today : monday) : null;
+  const subtitle = plan ? planLine(plan.year, started && today <= addDays(monday, 6) ? today : monday) : null;
 
   return (
     <Stack gap={20}>

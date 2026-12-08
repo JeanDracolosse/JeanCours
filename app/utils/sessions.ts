@@ -1,7 +1,8 @@
 // The plan's sessions as the pages show them: grouped in blocks, no day attached, short texts.
-import type { PlanWeek } from "~/interfaces";
+import type { PlanWeek, StrengthLibrary } from "~/interfaces";
 import { formatHoursMinutes } from "./formatters";
-import { resolveSession, SEASON } from "./plan";
+import { planFor } from "./plan";
+import { resolveSession, strengthFamily } from "./planFile";
 
 export type SessionKind = "daniels" | "renfo" | "longue" | "footing";
 
@@ -83,22 +84,25 @@ export function remainingElevation(week: PlanWeek): number | null {
   return left > 0 ? left : null;
 }
 
-function strengthItem(id: string, phase: string): SessionItem {
-  const duration = resolveSession(id, phase)?.duration.replace(/^≈\s*/, "");
-  return { kind: "renfo", text: [STRENGTH_SHORT[id] ?? id, duration].filter(Boolean).join(" · ") };
+// « A-2 » shows as « A », a variant by its own short name, or else its id (« A_debut » → « A debut »).
+export function strengthItem(library: StrengthLibrary, id: string): SessionItem {
+  const duration = resolveSession(library, id)?.duration.replace(/^≈\s*/, "");
+  const family = strengthFamily(library, id);
+  const fallback = library.variants[id] ? id.replace(/_/g, " ") : family;
+  const name = STRENGTH_SHORT[id] ?? STRENGTH_SHORT[fallback] ?? fallback;
+  return { kind: "renfo", text: [name, duration].filter(Boolean).join(" · ") };
 }
-
-const strengthBase = (id: string) => SEASON.strength_session_variants[id]?.base ?? id;
 
 /**
  * The blocks of a plan week: the Daniels session with séance A the same evening (as in the week template), séance B
  * alone, the long run (a back-to-back is one block), then the easy runs left.
  */
 export function weekBlocks(week: PlanWeek): SessionBlock[] {
-  const sessions = week.strength.sessions;
+  const library = planFor(week.year)?.renfo ?? { sessions: [], variants: {} };
+  const isB = (id: string) => strengthFamily(library, id) === "B";
   // Séance A and its replacements (mixte, A légère) go with the Daniels session.
-  const evening = sessions.filter((id) => strengthBase(id) !== "B").map((id) => strengthItem(id, week.strength.phase));
-  const separate = sessions.filter((id) => strengthBase(id) === "B").map((id) => strengthItem(id, week.strength.phase));
+  const evening = week.strength.filter((id) => !isB(id)).map((id) => strengthItem(library, id));
+  const separate = week.strength.filter(isB).map((id) => strengthItem(library, id));
   const footing = remainingFooting(week);
   const elevation = remainingElevation(week);
   const footingText = [`≈ ${formatHoursMinutes(footing ?? 0, 5)}`, elevation !== null && `${elevation} D+`]

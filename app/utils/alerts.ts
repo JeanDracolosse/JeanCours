@@ -1,7 +1,7 @@
 // Load alerts of a week (pure functions, no fetch). Thresholds come from .env, with the defaults below.
 import type { DataSeriesType, MetricValue, TrainingLoadDaysType } from "~/interfaces";
 import { addDays } from "./isoWeek";
-import { isExceptionalWeek, planWeekFor } from "./plan";
+import { planWeekFor } from "./plan";
 
 export type AlertThresholds = {
   peakOrange: number;
@@ -141,7 +141,7 @@ export function buildWeekFacts(
             }),
       restDays: week ? weekDays(sunday).filter((day) => !ran.has(day)).length : null,
       finished: sunday < today,
-      exceptional: plan !== undefined && isExceptionalWeek(plan),
+      exceptional: plan?.exceptional ?? false,
     };
   });
 }

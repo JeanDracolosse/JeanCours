@@ -1,0 +1,912 @@
+# Plan de saison, écrit à la main. Un fichier par saison dans ce dossier (voir app/data/README.md).
+# Les numéros de semaine et les dates sont calculés à partir de « debut ».
+nom: Saison 2027 · 100 miles fantôme
+jour_j: 2027-07-16
+debut: 2026-12-07 # lundi de la S1
+
+phases:
+  - nom: Base (Daniels I/II)
+    semaines:
+      - heures: 6 # S1
+        dplus: 1500
+        seances:
+          - type: qualite
+            label: R · 8×200 m récup 200 m trot
+          - type: longue
+            label: 2h15 · 700 D+
+        renfo: [A-1, B-1]
+      - heures: 6.5 # S2
+        dplus: 1600
+        seances:
+          - type: qualite
+            label: I · 4×800 m récup 2'
+          - type: longue
+            label: 2h30 · 800 D+ · 40 g/h
+        renfo: [A-1, B-1]
+      - heures: 7 # S3
+        dplus: 1700
+        seances:
+          - type: qualite
+            label: T · 3×1,6 km récup 1'
+          - type: longue
+            label: 2h45 · 900 D+ · 40 g/h
+        renfo: [A-1, B-1]
+      - heures: 5 # S4
+        dplus: 1000
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 1h45 · 500 D+
+        renfo: [mixte-1]
+      - heures: 6.5 # S5
+        dplus: 1700
+        seances:
+          - type: qualite
+            label: R · 6×400 m récup 400 m trot
+          - type: longue
+            label: 2h45 · 1000 D+ · 40 g/h
+        renfo: [A-1, B-1]
+      - heures: 7 # S6
+        dplus: 1800
+        seances:
+          - type: qualite
+            label: I · 5×800 m récup 2'
+          - type: longue
+            label: 3h · 1100 D+ · 40 g/h
+        renfo: [A-1, B-1]
+      - heures: 7.5 # S7
+        dplus: 1900
+        seances:
+          - type: qualite
+            label: T · 2×3 km récup 2'
+          - type: longue
+            label: Back-to-back 2h15 + 1h15 · 40 g/h
+        renfo: [A-1, B-1]
+      - heures: 5 # S8
+        dplus: 1100
+        seances:
+          - type: qualite
+            label: Test 5 km en fin de semaine (option), sinon footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 2h · 600 D+
+        renfo: [mixte-1]
+  - nom: VMA (Daniels III)
+    semaines:
+      - heures: 7 # S9
+        dplus: 1900
+        seances:
+          - type: qualite
+            label: R · 7×400 m récup 400 m trot
+          - type: longue
+            label: 3h15 · 1200 D+ · descente ciblée 10' · 50 g/h
+        renfo: [A-1, B-1]
+      - heures: 7.5 # S10
+        dplus: 2000
+        seances:
+          - type: qualite
+            label: I · 5×1000 m récup 3'
+          - type: longue
+            label: Back-to-back 2h30 + 1h30 · 50 g/h
+        renfo: [A-2, B-2]
+      - heures: 8 # S11
+        dplus: 2200
+        seances:
+          - type: qualite
+            label: T · 4×1,6 km récup 1'
+          - type: longue
+            label: Défi 10 km toutes les 6 h (remplace la longue)
+        renfo: [A-2, B-2]
+      - heures: 5.5 # S12
+        dplus: 1300
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 2h30 · 800 D+
+        renfo: [mixte-2]
+      - heures: 7.5 # S13
+        dplus: 2200
+        seances:
+          - type: qualite
+            label: R · 10×300 m récup 300 m trot
+          - type: longue
+            label: Back-to-back 2h45 + 1h30 · 60 g/h
+        renfo: [A-2, B-2]
+      - heures: 8 # S14
+        dplus: 2400
+        seances:
+          - type: qualite
+            label: I · 4×1200 m récup 3'
+          - type: longue
+            label: 4h de nuit · 1600 D+ · descente ciblée 15' · 60 g/h
+        renfo: [A-2, B-2]
+      - heures: 8 # S15
+        dplus: 2500
+        seances:
+          - type: qualite
+            label: T · 3×2 km récup 2'
+          - type: longue
+            label: Back-to-back 3h + 1h30 · 60 g/h
+        renfo: [A-2, B-2]
+      - heures: 5.5 # S16
+        dplus: 1400
+        seances:
+          - type: qualite
+            label: Test 10 km route en fin de semaine, sinon footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 2h30 · 900 D+
+        renfo: [mixte-2]
+  - nom: Rythme + marathon (Daniels IV)
+    semaines:
+      - heures: 7.5 # S17
+        dplus: 1600
+        seances:
+          - type: qualite
+            label: R · 8×400 m récup 400 m trot
+          - type: longue
+            label: 2h45 trail · 1000 D+ · fin à allure M · 70 g/h
+        renfo: [A-2, B-2]
+      - heures: 7.5 # S18
+        dplus: 1600
+        seances:
+          - type: qualite
+            label: I · 5×1000 m récup 3'
+          - type: longue
+            label: 30 km route dont 10 km M · 70 g/h
+        renfo: [A-2, B-2]
+      - heures: 8 # S19
+        dplus: 2000
+        seances:
+          - type: qualite
+            label: T + M · 2×2 km T + 10 km M
+          - type: longue
+            label: Back-to-back 3h trail (descente ciblée 20') + 1h30 · 70 g/h
+        renfo: [A-2, B-2]
+      - heures: 6 # S20
+        dplus: 1000
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné) · marathon en fin de semaine
+          - type: longue
+            label: Marathon route en accompagnant un pote, allure M + 1 à 2 min (≈ 5:15-6:15/km) · sortie longue facile · 70 g/h
+        renfo: [mixte-2]
+      - heures: 4 # S21
+        dplus: 800
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 2h trail facile si les jambes vont bien
+        renfo: [mixte-2]
+  - nom: Spécifique montagne
+    semaines:
+      - heures: 8 # S22
+        dplus: 2600
+        seances:
+          - type: qualite
+            label: I · 4×1000 m récup 3'
+          - type: longue
+            label: Back-to-back 3h30 (en partie de nuit) + 2h · Vercors · 70 g/h
+        renfo: [A-3, B-3]
+      - heures: 10 # S23
+        dplus: 3500
+        seances:
+          - type: qualite
+            label: R léger · 8×200 m récup 200 m trot
+          - type: longue
+            label: 9h · 3000 D+ · Belledonne · descente ciblée 30' · 70 g/h
+        renfo: [B_haut]
+        choc: true
+      - heures: 6 # S24
+        dplus: 1800
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 3h · 1200 D+
+        renfo: [mixte-3]
+      - heures: 12 # S25
+        dplus: 5000
+        seances:
+          - type: qualite
+            label: T en côte · 2×10' au seuil avec bâtons
+          - type: longue
+            label: Back-to-back 8h + 3h · mini UT4M · 80 g/h
+        renfo: [B_haut]
+        choc: true
+      - heures: 5.5 # S26
+        dplus: 1500
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 2h30 · 1000 D+
+        renfo: [mixte-3]
+      - heures: 8 # S27
+        dplus: 3400
+        seances:
+          - type: qualite
+            label: R · 10×300 m récup 300 m trot
+          - type: longue
+            label: 6h de nuit (départ 1 h) · 2500 D+ · Chartreuse · 80 g/h
+        renfo: [A-3, B-3]
+      - heures: 12 # S28
+        dplus: 4500
+        seances:
+          - type: qualite
+            label: T en côte · 3×8' au seuil avec bâtons
+          - type: longue
+            label: 10-12h nuit + jour · 4000 D+ · Taillefer + Vercors · 80 g/h
+        renfo: [B_haut]
+        choc: true
+      - heures: 6 # S29
+        dplus: 2000
+        seances:
+          - type: qualite
+            label: Footing facile + 6 lignes droites (pas de fractionné)
+          - type: longue
+            label: 3h · 1200 D+
+        renfo: [mixte-3]
+  - nom: Affûtage
+    semaines:
+      - heures: 6.5 # S30
+        dplus: 2200
+        seances:
+          - type: qualite
+            label: T · 4×1 km récup 1'
+          - type: longue
+            label: 4h · 1500 D+ · 80 g/h
+        renfo: [A_legere, B_haut]
+      - heures: 5 # S31
+        dplus: 1300
+        seances:
+          - type: qualite
+            label: T · 3×5' récup 2' (intensité gardée pendant l'affûtage)
+          - type: longue
+            label: 2h · 800 D+
+        renfo: [mixte-3]
+      - heures: 0 # S32
+        dplus: 0
+        seances:
+          - type: qualite
+            label: Footing facile + 4 lignes droites
+          - type: longue
+            label: JOUR J vendredi 16 juillet
+
+# Séances de renfo de la saison : une version par période (A-1, A-2, A-3…).
+renfo:
+  seances:
+    A-1:
+      titre: Séance A · Force
+      duree: ≈ 50 min
+      echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+      exercices:
+        - nom: Fente sur place (split squat)
+          series: 3×8/jambe
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 10-18 kg
+          consignes:
+            - Grand pas, genou arrière qui descend vers le sol
+            - Buste droit, genou avant dans l'axe du pied
+          progression: 2×8-10 → 2×16-20 kg
+        - nom: Step-down lent
+          enchaine: true
+          series: 3×8
+          tempo: Descente 3 s
+          repos: pendant le repos
+          charge: Sans charge
+          consignes:
+            - Debout sur une marche de 20-30 cm
+            - Effleure le sol avec le talon opposé
+          progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+        - nom: Soulevé de terre roumain
+          series: 3×10
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Genoux légèrement fléchis et fixes
+            - Hanches vers l'arrière, dos neutre
+          progression: 2×15 → 2×22 kg, puis 1 jambe
+        - nom: Releveurs du pied
+          enchaine: true
+          series: 3×15
+          tempo: Retour 2 s
+          repos: pendant le repos
+          charge: Élastique
+          consignes:
+            - Assis, élastique autour du dessus du pied
+        - nom: Pont fessier
+          series: 3×12
+          tempo: Pause 2 s en haut
+          repos: 60 s
+          charge: 1 haltère de 15-30 kg sur les hanches
+          consignes:
+            - Sur le dos, pieds à plat, monte les hanches
+          progression: 15 → 30 kg, puis 1 jambe
+        - nom: Mollets sur une jambe
+          series: 3×12
+          tempo: Monte 2 s, descends 3 s
+          repos: 60 s
+          charge: 1 haltère de 10-20 kg
+          consignes:
+            - Sur une marche, talon sous le niveau en bas
+          progression: PDC +10 → +25 kg
+        - nom: Pompes
+          series: 3×max -2
+          tempo: Descente 2 s
+          repos: 60 s
+          charge: Poids du corps
+          consignes:
+            - Corps gainé, poitrine à un poing du sol
+          progression: 3×max → descente 3 s → pieds hauts
+        - nom: Rowing inversé aux barres
+          enchaine: true
+          series: 3×8-10
+          tempo: Pause 1 s en haut
+          repos: 60 s
+          charge: Poids du corps, pieds au sol
+          consignes:
+            - Allongé sous les barres, une main sur chaque barre
+            - Corps gainé, tire la poitrine vers les barres
+          progression: Sol → banc → pause 2 s
+    B-1:
+      titre: Séance B · Volume & stabilité
+      duree: ≈ 45 min
+      echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+      exercices:
+        - nom: Développé couché haltères
+          series: 3×10-12
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Omoplates serrées, coudes à 45°
+            - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+          progression: 8-12 reps, puis +1-2 kg
+        - nom: Rowing un bras
+          enchaine: true
+          series: 3×12
+          tempo: Pause 1 s en haut
+          repos: enchaîné
+          charge: 16-24 kg
+          consignes:
+            - Main et genou sur le banc, tire le coude vers la hanche
+          progression: 8-12 reps, puis +2 kg
+        - nom: Développé militaire
+          series: 3×10
+          tempo: Contrôlé
+          repos: 90 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Assis ou debout, abdos serrés, sans cambrer
+          progression: 8-12 reps, puis +1 kg
+        - nom: Face pull élastique
+          enchaine: true
+          series: 3×15
+          tempo: Pause 1 s
+          repos: enchaîné
+          charge: Élastique accroché en hauteur
+          consignes:
+            - Tire vers le front, coudes hauts
+        - nom: Curl haltères
+          series: 3×10
+          tempo: Descente 2 s
+          repos: 60 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Coudes collés au corps
+          progression: 8-12 reps, puis +1 kg
+        - nom: Pompes profondes (barres couchées)
+          enchaine: true
+          series: 3×max -2
+          tempo: Descente 3 s
+          repos: enchaîné
+          charge: Poids du corps
+          consignes:
+            - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+          progression: Descente 3 s → pieds hauts
+        - nom: Squat sur une jambe vers le banc
+          series: 3×6/jambe
+          tempo: Descente 3 s
+          repos: 60 s
+          charge: Poids du corps
+          consignes:
+            - Version légère de la séance A
+          progression: PDC → 1 haltère 10-20 kg
+        - nom: Équilibre sur la demi-sphère
+          series: 3×30-45 s/pied
+          tempo: Statique
+          repos: enchaîné
+          charge: Pieds nus
+          consignes:
+            - Genou souple, bassin de niveau
+            - "Fév-avril : yeux fermés"
+        - nom: Planche Copenhague
+          series: 3×15-25 s/côté
+          tempo: Statique
+          repos: 45 s
+          charge: Poids du corps
+          consignes:
+            - Genou du dessus sur le banc, hanches alignées
+        - nom: Mollets genoux fléchis
+          series: 3×15
+          tempo: Monte 2 s, descends 2 s
+          repos: 45 s
+          charge: 2 × 15-22 kg posés sur les genoux
+          consignes:
+            - Assis, pointes sur un livre épais
+          progression: 2×15 → 2×22 kg
+    mixte-1:
+      titre: Mixte léger
+      duree: ≈ 30 min
+      echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+      exercices:
+        - nom: Fente sur place
+          series: 2×8/jambe
+          tempo: Contrôlé
+          repos: 1 min
+          charge: 2 × 8-10 kg
+          consignes:
+            - Amplitude confortable
+        - nom: Step-down lent
+          series: 2×8
+          tempo: Descente 3 s
+          repos: 1 min
+          charge: Sans charge
+          consignes:
+            - Genou dans l'axe
+          progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+        - nom: Releveurs du pied
+          series: 2×15
+          tempo: Retour 2 s
+          repos: 1 min
+          charge: Élastique
+          consignes:
+            - Tibias
+        - nom: Pompes
+          series: 2×10
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Poids du corps
+          consignes:
+            - Corps gainé
+          progression: 3×max → descente 3 s → pieds hauts
+        - nom: Rowing inversé aux barres
+          series: 2×8
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Pieds au sol
+          consignes:
+            - Sans forcer
+          progression: Sol → banc → pause 2 s
+        - nom: Équilibre sur la demi-sphère
+          series: 2×30 s/pied
+          tempo: Statique
+          repos: 1 min
+          charge: Pieds nus
+          consignes:
+            - Genou souple
+    A-2:
+      titre: Séance A · Force
+      duree: ≈ 50 min
+      echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+      exercices:
+        - nom: Sauts pogo + squat jumps
+          series: 2×20 pogo · 3×5 squat jumps
+          tempo: Explosif
+          repos: 60 s
+          charge: Poids du corps, sol souple
+          consignes:
+            - "Pogo : petits rebonds chevilles raides"
+            - "Squat jump : demi-squat puis saut vertical, réception souple"
+        - nom: Squat bulgare (pied arrière surélevé)
+          series: 4×6/jambe
+          tempo: Descente 3 s, pause 1 s
+          repos: 2 min
+          charge: 2 × 15-22 kg
+          consignes:
+            - Pied arrière sur le banc
+            - Au-delà de ~22 kg par main, c'est le tempo lent qui fait la difficulté
+          progression: 2×10 → 2×20-22 kg, puis tempo lent
+        - nom: Step-down lent
+          enchaine: true
+          series: 3×8
+          tempo: Descente 3 s
+          repos: pendant le repos
+          charge: 2 × 5-10 kg
+          consignes:
+            - Effleure le sol avec le talon opposé
+          progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+        - nom: Soulevé de terre sur une jambe
+          series: 3×8/jambe
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Jambe d'appui légèrement fléchie, l'autre part en arrière
+            - Bassin de face, dos plat
+          progression: 2×10 → 2×20 kg
+        - nom: Releveurs du pied
+          enchaine: true
+          series: 3×20
+          tempo: Retour 2 s
+          repos: pendant le repos
+          charge: Élastique
+          consignes:
+            - Ramène la pointe vers toi
+        - nom: Step-up sur le banc
+          series: 3×6/jambe
+          tempo: Contrôlé
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Toute la plante sur le banc
+            - Monte sans pousser avec la jambe au sol
+          progression: 2×8 → 2×18 kg
+        - nom: Mollets sur une jambe
+          series: 3×10 + pause 2 s en haut
+          tempo: Monte 2 s, descends 3 s
+          repos: 60 s
+          charge: 1 haltère de 15-25 kg
+          consignes:
+            - Pause en haut, puis ajoute des disques
+          progression: PDC +10 → +25 kg
+        - nom: Dips aux barres
+          series: 3×6-10
+          tempo: Descente 2 s
+          repos: 90 s
+          charge: Poids du corps
+          consignes:
+            - Buste légèrement penché, descends jusqu'à 90° aux coudes
+          progression: Aidé → PDC → 3×10 → +5 kg
+        - nom: Rowing inversé aux barres
+          enchaine: true
+          series: 3×8-10
+          tempo: Pause 1 s en haut
+          repos: 60 s
+          charge: Pieds sur le banc
+          consignes:
+            - Corps gainé, tire la poitrine vers les barres
+          progression: Sol → banc → pause 2 s
+    B-2:
+      titre: Séance B · Volume & stabilité
+      duree: ≈ 45 min
+      echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+      exercices:
+        - nom: Développé couché haltères
+          series: 3×10-12
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Omoplates serrées, coudes à 45°
+            - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+          progression: 8-12 reps, puis +1-2 kg
+        - nom: Rowing un bras
+          enchaine: true
+          series: 3×12
+          tempo: Pause 1 s en haut
+          repos: enchaîné
+          charge: 16-24 kg
+          consignes:
+            - Main et genou sur le banc, tire le coude vers la hanche
+          progression: 8-12 reps, puis +2 kg
+        - nom: Développé militaire
+          series: 3×10
+          tempo: Contrôlé
+          repos: 90 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Assis ou debout, abdos serrés, sans cambrer
+          progression: 8-12 reps, puis +1 kg
+        - nom: Face pull élastique
+          enchaine: true
+          series: 3×15
+          tempo: Pause 1 s
+          repos: enchaîné
+          charge: Élastique accroché en hauteur
+          consignes:
+            - Tire vers le front, coudes hauts
+        - nom: Curl haltères
+          series: 3×10
+          tempo: Descente 2 s
+          repos: 60 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Coudes collés au corps
+          progression: 8-12 reps, puis +1 kg
+        - nom: Pompes profondes (barres couchées)
+          enchaine: true
+          series: 3×max -2
+          tempo: Descente 3 s
+          repos: enchaîné
+          charge: Poids du corps
+          consignes:
+            - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+          progression: Descente 3 s → pieds hauts
+        - nom: Squat sur une jambe vers le banc
+          series: 3×6/jambe
+          tempo: Descente 3 s
+          repos: 60 s
+          charge: Poids du corps
+          consignes:
+            - Version légère de la séance A
+          progression: PDC → 1 haltère 10-20 kg
+        - nom: Équilibre sur la demi-sphère
+          series: 3×30-45 s/pied
+          tempo: Statique
+          repos: enchaîné
+          charge: Pieds nus
+          consignes:
+            - Genou souple, bassin de niveau
+            - "Fév-avril : yeux fermés"
+        - nom: Planche Copenhague
+          series: 3×15-25 s/côté
+          tempo: Statique
+          repos: 45 s
+          charge: Poids du corps
+          consignes:
+            - Genou du dessus sur le banc, hanches alignées
+        - nom: Mollets genoux fléchis
+          series: 3×15
+          tempo: Monte 2 s, descends 2 s
+          repos: 45 s
+          charge: 2 × 15-22 kg posés sur les genoux
+          consignes:
+            - Assis, pointes sur un livre épais
+          progression: 2×15 → 2×22 kg
+    mixte-2:
+      titre: Mixte léger
+      duree: ≈ 30 min
+      echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+      exercices:
+        - nom: Fente sur place
+          series: 2×8/jambe
+          tempo: Contrôlé
+          repos: 1 min
+          charge: 2 × 8-10 kg
+          consignes:
+            - Amplitude confortable
+        - nom: Step-down lent
+          series: 2×8
+          tempo: Descente 3 s
+          repos: 1 min
+          charge: Sans charge
+          consignes:
+            - Genou dans l'axe
+          progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+        - nom: Releveurs du pied
+          series: 2×15
+          tempo: Retour 2 s
+          repos: 1 min
+          charge: Élastique
+          consignes:
+            - Tibias
+        - nom: Pompes
+          series: 2×10
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Poids du corps
+          consignes:
+            - Corps gainé
+          progression: 3×max → descente 3 s → pieds hauts
+        - nom: Rowing inversé aux barres
+          series: 2×8
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Pieds au sol
+          consignes:
+            - Sans forcer
+          progression: Sol → banc → pause 2 s
+        - nom: Équilibre sur la demi-sphère
+          series: 2×30 s/pied
+          tempo: Statique
+          repos: 1 min
+          charge: Pieds nus
+          consignes:
+            - Genou souple
+    A-3:
+      titre: Séance A · Force
+      duree: ≈ 50 min
+      echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+      exercices:
+        - nom: Squat sauté
+          series: 3×5
+          tempo: Explosif
+          repos: 90 s
+          charge: Poids du corps
+          consignes:
+            - Quart de squat, saute le plus haut possible
+            - Réception souple et silencieuse, genoux dans l'axe, stabilise 1 s
+        - nom: Squat sur une jambe vers le banc
+          series: 3×6/jambe
+          tempo: Descente 3 s
+          repos: 2 min
+          charge: Sans charge, puis 1 haltère de 10-20 kg tenu devant
+          consignes:
+            - Assieds-toi sur le banc sur une jambe et relève-toi
+            - Genou dans l'axe, l'autre jambe tendue devant
+          progression: PDC → 1 haltère 10-20 kg
+        - nom: Fente arrière
+          series: 3×6/jambe
+          tempo: Descente 2 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Grand pas en arrière, genou arrière vers le sol
+            - Pousse dans le talon avant pour revenir
+          progression: 2×14 → 2×20 kg
+        - nom: Mollets sur une jambe
+          series: 3×10
+          tempo: Monte 2 s, descends 3 s
+          repos: 60 s
+          charge: 1 haltère de 15-25 kg
+          consignes:
+            - Entretien
+          progression: PDC +10 → +25 kg
+        - nom: Dips aux barres
+          series: 3×8-10
+          tempo: Descente 2 s
+          repos: 90 s
+          charge: Poids du corps
+          consignes:
+            - Entretien
+          progression: Aidé → PDC → 3×10 → +5 kg
+        - nom: Rowing inversé aux barres
+          enchaine: true
+          series: 3×10
+          tempo: Pause 1 s en haut
+          repos: 60 s
+          charge: Pieds sur le banc
+          consignes:
+            - Entretien
+          progression: Sol → banc → pause 2 s
+    B-3:
+      titre: Séance B · Volume & stabilité
+      duree: ≈ 45 min
+      echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+      exercices:
+        - nom: Développé couché haltères
+          series: 3×10-12
+          tempo: Descente 3 s
+          repos: 90 s
+          charge: 2 × 15-22 kg
+          consignes:
+            - Omoplates serrées, coudes à 45°
+            - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+          progression: 8-12 reps, puis +1-2 kg
+        - nom: Rowing un bras
+          enchaine: true
+          series: 3×12
+          tempo: Pause 1 s en haut
+          repos: enchaîné
+          charge: 16-24 kg
+          consignes:
+            - Main et genou sur le banc, tire le coude vers la hanche
+          progression: 8-12 reps, puis +2 kg
+        - nom: Développé militaire
+          series: 3×10
+          tempo: Contrôlé
+          repos: 90 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Assis ou debout, abdos serrés, sans cambrer
+          progression: 8-12 reps, puis +1 kg
+        - nom: Face pull élastique
+          enchaine: true
+          series: 3×15
+          tempo: Pause 1 s
+          repos: enchaîné
+          charge: Élastique accroché en hauteur
+          consignes:
+            - Tire vers le front, coudes hauts
+        - nom: Curl haltères
+          series: 3×10
+          tempo: Descente 2 s
+          repos: 60 s
+          charge: 2 × 8-12 kg
+          consignes:
+            - Coudes collés au corps
+          progression: 8-12 reps, puis +1 kg
+        - nom: Pompes profondes (barres couchées)
+          enchaine: true
+          series: 3×max -2
+          tempo: Descente 3 s
+          repos: enchaîné
+          charge: Poids du corps
+          consignes:
+            - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+          progression: Descente 3 s → pieds hauts
+        - nom: Squat sur une jambe vers le banc
+          series: 3×6/jambe
+          tempo: Descente 3 s
+          repos: 60 s
+          charge: Poids du corps
+          consignes:
+            - Version légère de la séance A
+          progression: PDC → 1 haltère 10-20 kg
+        - nom: Équilibre sur la demi-sphère
+          series: 3×30-45 s/pied
+          tempo: Statique
+          repos: enchaîné
+          charge: Pieds nus
+          consignes:
+            - Genou souple, bassin de niveau
+            - "Fév-avril : yeux fermés"
+        - nom: Planche Copenhague
+          series: 3×15-25 s/côté
+          tempo: Statique
+          repos: 45 s
+          charge: Poids du corps
+          consignes:
+            - Genou du dessus sur le banc, hanches alignées
+        - nom: Mollets genoux fléchis
+          series: 3×15
+          tempo: Monte 2 s, descends 2 s
+          repos: 45 s
+          charge: 2 × 15-22 kg posés sur les genoux
+          consignes:
+            - Assis, pointes sur un livre épais
+          progression: 2×15 → 2×22 kg
+    mixte-3:
+      titre: Mixte léger
+      duree: ≈ 30 min
+      echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+      exercices:
+        - nom: Fente sur place
+          series: 2×8/jambe
+          tempo: Contrôlé
+          repos: 1 min
+          charge: 2 × 8-10 kg
+          consignes:
+            - Amplitude confortable
+        - nom: Step-down lent
+          series: 2×8
+          tempo: Descente 3 s
+          repos: 1 min
+          charge: Sans charge
+          consignes:
+            - Genou dans l'axe
+          progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+        - nom: Releveurs du pied
+          series: 2×15
+          tempo: Retour 2 s
+          repos: 1 min
+          charge: Élastique
+          consignes:
+            - Tibias
+        - nom: Pompes
+          series: 2×10
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Poids du corps
+          consignes:
+            - Corps gainé
+          progression: 3×max → descente 3 s → pieds hauts
+        - nom: Rowing inversé aux barres
+          series: 2×8
+          tempo: Contrôlé
+          repos: 1 min
+          charge: Pieds au sol
+          consignes:
+            - Sans forcer
+          progression: Sol → banc → pause 2 s
+        - nom: Équilibre sur la demi-sphère
+          series: 2×30 s/pied
+          tempo: Statique
+          repos: 1 min
+          charge: Pieds nus
+          consignes:
+            - Genou souple
+  variantes:
+    B_haut:
+      base: B-3
+      titre: Séance B, haut du corps seulement
+      blocs: [1, 2, 3]
+    A_legere:
+      base: A-3
+      titre: Séance A de la phase, 2 séries, la dernière avant le jour J
+      series: 2

@@ -13,7 +13,46 @@ export type DateRange = { from?: string; to?: string };
 // Daily hrTSS, fitness (CTL), fatigue (ATL) and form (TSB, from the day before).
 export type TrainingLoadDaysType = { date: string[]; tss: number[]; ctl: number[]; atl: number[]; tsb: number[] };
 
-// Season plan export (app/data/saison-2027-complet.json). Only the parts the site reads are typed.
+// Hand-written season files, as parsed: app/data/saisons/*.yaml (keys in French).
+export type SeasonFileSession = { type: "qualite" | "longue"; label: string };
+
+export type SeasonFileWeek = {
+  heures: number;
+  dplus: number;
+  // One qualite and one longue.
+  seances: SeasonFileSession[];
+  // Strength session ids of the season's renfo; missing means none.
+  renfo?: string[];
+  choc?: boolean;
+};
+
+export type RenfoFileExercise = {
+  nom: string;
+  // Done during the previous exercise's rest: same block.
+  enchaine?: boolean;
+  series: string;
+  tempo?: string;
+  repos?: string;
+  charge?: string;
+  consignes?: string[];
+  progression?: string;
+};
+
+export type RenfoFile = {
+  seances: Record<string, { titre: string; duree: string; echauffement?: string; exercices: RenfoFileExercise[] }>;
+  variantes?: Record<string, { base: string; titre: string; blocs?: number[]; series?: number }>;
+};
+
+export type SeasonFile = {
+  nom: string;
+  jour_j: string;
+  // Monday of week 1.
+  debut: string;
+  phases: { nom: string; semaines: SeasonFileWeek[] }[];
+  renfo?: RenfoFile;
+};
+
+// The plan as the site reads it.
 export type StrengthExercise = {
   block?: number;
   superset_with_previous?: boolean;
@@ -31,39 +70,20 @@ export type StrengthSession = {
   title: string;
   duration: string;
   warmup?: string;
-  by_phase: Record<string, StrengthExercise[]>;
+  exercises: StrengthExercise[];
 };
 
-export type WeekStrength = {
-  phase: string;
-  sessions: string[];
-};
+export type StrengthVariant = { base: string; label: string; blocks?: number[]; sets?: number };
 
-export type SeasonPlanWeek = {
-  week: number;
-  start: string;
-  end: string;
-  phase_label: string;
-  run_hours: number;
-  elevation_gain_m: number;
-  quality: { type: string | null; session: string };
-  long_run: { description: string };
-  strength: WeekStrength;
-};
-
-export type SeasonPlan = {
-  name: string;
-  race_day: string;
-  // Shock weeks: only red alerts show.
-  rules: { exceptional_weeks: number[] };
-  strength_phases: { id: string; label: string; weeks: [number, number] }[];
-  strength_sessions: StrengthSession[];
-  strength_session_variants: Record<string, { base: string; label: string; blocks?: number[]; sets?: number }>;
-  weeks: SeasonPlanWeek[];
+export type StrengthLibrary = {
+  sessions: StrengthSession[];
+  variants: Record<string, StrengthVariant>;
 };
 
 // One plan week, flattened for the components.
 export type PlanWeek = {
+  // The season's race year.
+  year: number;
   week: number;
   start: string;
   end: string;
@@ -72,5 +92,21 @@ export type PlanWeek = {
   quality_type: string;
   quality_session: string;
   long_description: string;
-  strength: WeekStrength;
+  // Strength session ids of the season's renfo.
+  strength: string[];
+  // Shock week: only red alerts show.
+  exceptional: boolean;
+};
+
+export type SeasonPlan = {
+  // The race year names the season.
+  year: number;
+  name: string;
+  raceDay: string;
+  // Monday of the first week and Sunday of the last.
+  start: string;
+  end: string;
+  phases: { name: string; weeks: number }[];
+  renfo: StrengthLibrary;
+  weeks: PlanWeek[];
 };

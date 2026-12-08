@@ -10,8 +10,9 @@ import { type Alert, alertsByWeek, readThresholds, weekStatus, type WeekStatus }
 import { formatHoursMinutes, formatMeters as meters, shortDate } from "~/utils/formatters";
 import { addDays, weekChartsPath } from "~/utils/isoWeek";
 import { getWeekFacts } from "~/utils/mongo";
-import { PLAN, planLine, planWeekFor, SEASON, todayUtc } from "~/utils/plan";
-import { currentSeasonYear, PLAN_YEAR, seasonFor } from "~/utils/season";
+import type { SeasonPlan } from "~/interfaces";
+import { planFor, planLine, planWeekFor, todayUtc } from "~/utils/plan";
+import { currentSeasonYear, lastPlanYear, seasonFor } from "~/utils/season";
 
 // Weeks of history before the season, for the first weeks' alerts (4-week references, light-week count).
 const HISTORY_WEEKS = 12;
@@ -77,7 +78,7 @@ export async function loader({ params }: { params: { year?: string } }) {
           return { weeks };
         });
 
-  return { data, year, plan: season.plan, today, lastYear: Math.max(PLAN_YEAR, currentSeasonYear(today)) };
+  return { data, year, plan: season.plan, today, lastYear: Math.max(lastPlanYear(), currentSeasonYear(today)) };
 }
 
 export const meta = ({ data }: { data?: { year: number } }) => [{ title: `Saison ${data?.year ?? ""} · Jean Cours` }];
@@ -85,39 +86,67 @@ export const meta = ({ data }: { data?: { year: number } }) => [{ title: `Saison
 const LEVEL = { ok: "ok", vigilance: "orange", stop: "red" } as const;
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-// Consecutive plan weeks of the same phase; « Base (Daniels I/II) » is shown as « Base ».
-const PHASES: Phase[] = SEASON.weeks.reduce<Phase[]>((phases, week) => {
-  const name = week.phase_label.replace(/\s*\(.*\)$/, "");
-  const last = phases[phases.length - 1];
-  if (last?.name === name) last.weeks++;
-  else phases.push({ name, weeks: 1 });
-  return phases;
-}, []);
-
-function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string; open: (monday: string) => void }) {
+function PlanSeason({
+  season,
+  weeks,
+  today,
+  open,
+}: {
+  season: SeasonPlan;
+  weeks: SeasonWeek[];
+  today: string;
+  open: (monday: string) => void;
+}) {
+  // The weeks after the race of the year before come first: done bars only, no phase.
+  const before = weeks.filter((week) => week.monday < season.start);
+  const planWeeks = weeks.filter((week) => week.monday >= season.start);
+  // « Base (Daniels I/II) » is shown as « Base »; neighbours with the same name make one phase.
+  const phases = season.phases
+    .reduce<Phase[]>(
+      (merged, phase) => {
+        const name = phase.name.replace(/\s*\(.*\)$/, "");
+        const last = merged[merged.length - 1];
+        if (merged.length > 1 && last.name === name) last.weeks += phase.weeks;
+        else merged.push({ name, weeks: phase.weeks });
+        return merged;
+      },
+      [{ name: "", weeks: before.length }]
+    )
+    .filter((phase) => phase.weeks > 0);
   const byMonday = new Map(weeks.map((week) => [week.monday, week]));
-  const current = planWeekFor(today);
-  const columns: SeasonColumn[] = PLAN.map((plan) => {
-    const week = byMonday.get(plan.start);
-    return {
-      monday: plan.start,
-      label: `S${plan.week}`,
-      planned: plan.run_hours,
-      done: week?.hours ?? 0,
-      level: week && plan.start <= today ? LEVEL[week.status] : null,
-      current: plan.week === current?.week,
-    };
-  });
-  const plannedHours = sum(PLAN.map((plan) => plan.run_hours));
-  const plannedElevation = sum(PLAN.map((plan) => plan.elevation_gain_m));
-  const passed = PLAN.filter((plan) => plan.end < today);
-  const doneHours = sum(weeks.map((week) => week.hours));
-  const doneElevation = sum(weeks.map((week) => week.elevation));
+  const columns: SeasonColumn[] = [
+    ...before.map((week) => ({
+      monday: week.monday,
+      label: shortDate(week.monday),
+      done: week.hours,
+      level: LEVEL[week.status],
+      current: week.monday <= today && today <= addDays(week.monday, 6),
+    })),
+    ...season.weeks.map((plan) => {
+      const week = byMonday.get(plan.start);
+      return {
+        monday: plan.start,
+        label: `S${plan.week}`,
+        planned: plan.run_hours,
+        done: week?.hours ?? 0,
+        level: week && plan.start <= today ? LEVEL[week.status] : null,
+        current: plan.start <= today && today <= plan.end,
+      };
+    }),
+  ];
+  // The totals compare the plan with its own weeks.
+  const plannedHours = sum(season.weeks.map((plan) => plan.run_hours));
+  const plannedElevation = sum(season.weeks.map((plan) => plan.elevation_gain_m));
+  const passed = season.weeks.filter((plan) => plan.end < today);
+  const doneHours = sum(planWeeks.map((week) => week.hours));
+  const doneElevation = sum(planWeeks.map((week) => week.elevation));
   const alertWeeks: AlertWeek[] = weeks
     .filter((week) => week.status !== "ok" && week.monday <= today)
     .reverse()
     .map((week) => ({
-      label: `S${planWeekFor(week.monday)?.week} · ${shortDate(week.monday)}`,
+      label: [week.monday >= season.start && `S${planWeekFor(week.monday)?.week}`, shortDate(week.monday)]
+        .filter(Boolean)
+        .join(" · "),
       monday: week.monday,
       status: week.status,
       alerts: week.alerts,
@@ -145,7 +174,7 @@ function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string
         />
       </SimpleGrid>
       <SectionLabel>Semaines</SectionLabel>
-      <SeasonWeeks columns={columns} phases={PHASES} onOpen={open} />
+      <SeasonWeeks columns={columns} phases={phases} onOpen={open} />
       {alertWeeks.length > 0 && (
         <>
           <SectionLabel>Alertes</SectionLabel>
@@ -210,6 +239,7 @@ export default function SeasonCharts() {
   const { data, year, plan, today, lastYear } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const open = (monday: string) => navigate(weekChartsPath(monday));
+  const season = plan ? planFor(year) : undefined;
 
   return (
     <Stack gap={20}>
@@ -220,7 +250,7 @@ export default function SeasonCharts() {
         next={{ label: "Saison suivante", to: year < lastYear ? `/charts/${year + 1}` : null }}
       >
         {plan ? (
-          <Subtitle text={planLine(planWeekFor(today)?.week, today)} />
+          <Subtitle text={planLine(year, today)} />
         ) : (
           <Deferred resolve={data}>{({ weeks }) => <Subtitle text={freeSubtitle(weeks)} />}</Deferred>
         )}
@@ -231,8 +261,8 @@ export default function SeasonCharts() {
         error={<AsyncError title="Impossible de charger les données de la saison" />}
       >
         {({ weeks }) =>
-          plan ? (
-            <PlanSeason weeks={weeks} today={today} open={open} />
+          season ? (
+            <PlanSeason season={season} weeks={weeks} today={today} open={open} />
           ) : (
             <FreeSeason weeks={weeks} today={today} open={open} />
           )
