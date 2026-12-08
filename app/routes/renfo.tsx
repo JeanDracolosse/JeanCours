@@ -1,6 +1,6 @@
 import React from "react";
 import { useLoaderData, useSearchParams } from "react-router";
-import { Stack, Tabs, Text, Title } from "@mantine/core";
+import { Stack, Tabs, Title } from "@mantine/core";
 import StrengthSessionCard from "~/components/plan/strengthSessionCard";
 import { currentOrNextPlan, planFor, PLANS, todayUtc } from "~/utils/plan";
 import { strengthVersion } from "~/utils/planFile";
@@ -27,11 +27,6 @@ export default function Renfo() {
   // One tab per version (A-1, B-1, mixte-1 → 1); sessions without a number go in « Autres » (0).
   const versionOf = (id: string) => strengthVersion(library, id) ?? 0;
   const versions = [...new Set(library.sessions.map((session) => versionOf(session.id)))];
-  // The weeks where a version is used, « sem. 1-9 ».
-  const weeksOf = (version: number) => {
-    const used = plan.weeks.filter((week) => week.strength.some((id) => versionOf(id) === version));
-    return used.length ? `sem. ${used[0].week}-${used[used.length - 1].week}` : null;
-  };
   const tab = searchParams.get("version") ?? String(currentVersion ?? versions[0]);
   // Variants are listed under the session they come from.
   const variantNotes = (sessionId: string) =>
@@ -51,10 +46,7 @@ export default function Renfo() {
         <Tabs.List>
           {versions.map((version) => (
             <Tabs.Tab key={version} value={String(version)}>
-              {version ? `Version ${version}` : "Autres"}{" "}
-              <Text span c="dimmed" fz="xs">
-                {weeksOf(version)}
-              </Text>
+              {version ? `Version ${version}` : "Autres"}
             </Tabs.Tab>
           ))}
         </Tabs.List>

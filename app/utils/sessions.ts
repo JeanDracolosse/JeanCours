@@ -2,7 +2,7 @@
 import type { PlanWeek, StrengthLibrary } from "~/interfaces";
 import { formatHoursMinutes } from "./formatters";
 import { planFor } from "./plan";
-import { resolveSession, strengthFamily } from "./planFile";
+import { resolveSession, strengthFamily, strengthVersion } from "./planFile";
 
 export type SessionKind = "daniels" | "renfo" | "longue" | "footing";
 
@@ -84,12 +84,18 @@ export function remainingElevation(week: PlanWeek): number | null {
   return left > 0 ? left : null;
 }
 
-// « A-2 » shows as « A », a variant by its own short name, or else its id (« A_debut » → « A debut »).
+/**
+ * A strength session named with its version, as on the renfo page: « A-2 », « Mixte-1 », and a variant with its
+ * base's (« B_haut » on B-3 → « B-3 haut »).
+ */
 export function strengthItem(library: StrengthLibrary, id: string): SessionItem {
   const duration = resolveSession(library, id)?.duration.replace(/^≈\s*/, "");
   const family = strengthFamily(library, id);
-  const fallback = library.variants[id] ? id.replace(/_/g, " ") : family;
-  const name = STRENGTH_SHORT[id] ?? STRENGTH_SHORT[fallback] ?? fallback;
+  const version = strengthVersion(library, id);
+  const versioned = (STRENGTH_SHORT[family] ?? family) + (version === null ? "" : `-${version}`);
+  // « B haut » → « B-3 haut »; an unknown variant uses its id (« A_debut » → « A-1 debut »).
+  const variant = library.variants[id] && (STRENGTH_SHORT[id] ?? id.replace(/_/g, " "));
+  const name = variant ? variant.replace(new RegExp(`^${family}\\b`), versioned) : versioned;
   return { kind: "renfo", text: [name, duration].filter(Boolean).join(" · ") };
 }
 

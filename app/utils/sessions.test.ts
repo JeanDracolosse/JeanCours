@@ -117,7 +117,7 @@ describe("short texts", () => {
 });
 
 describe("strengthItem", () => {
-  it("whenStrengthItem_thenVersionsShowTheirFamilyAndVariantsTheirName", () => {
+  it("whenStrengthItem_thenSessionsAndVariantsShowTheirVersion", () => {
     // Given
     const library: StrengthLibrary = {
       sessions: [{ id: "A-2", title: "Séance A", duration: "≈ 50 min", exercises: [] }],
@@ -131,7 +131,7 @@ describe("strengthItem", () => {
     const texts = ["A-2", "A_legere", "A_debut"].map((id) => strengthItem(library, id).text);
 
     // Then
-    expect(texts).toEqual(["A · 50 min", "A légère · 50 min", "A debut · 50 min"]);
+    expect(texts).toEqual(["A-2 · 50 min", "A-2 légère · 50 min", "A-2 debut · 50 min"]);
   });
 });
 
@@ -145,8 +145,8 @@ describe("weekBlocks", () => {
 
     // Then
     expect(blocks.map((block) => block.items.map((item) => `${item.kind}: ${item.text}`))).toEqual([
-      ["daniels: R · 8×200 m", "renfo: A · 50 min"],
-      ["renfo: B · 45 min"],
+      ["daniels: R · 8×200 m", "renfo: A-1 · 50 min"],
+      ["renfo: B-1 · 45 min"],
       ["longue: 2h15 · 700 D+"],
       ["footing: ≈ 2 h 45 · 800 D+"],
     ]);
