@@ -5,7 +5,6 @@ import { NavLink, useLocation } from "react-router";
 import { Run } from "tabler-icons-react";
 
 const LINKS = [
-  { link: "/", label: "Accueil" },
   { link: "/weekCharts", label: "Semaine" },
   { link: "/charts", label: "Saison" },
   { link: "/renfo", label: "Renfo" },
@@ -15,8 +14,8 @@ const LINKS = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname } = useLocation();
-  // "/weekCharts/2026/50" belongs to the "/weekCharts" tab; "/" only to itself.
-  const isActive = (link: string) => (link === "/" ? pathname === "/" : pathname.startsWith(link));
+  // "/weekCharts/2026/50" belongs to the "/weekCharts" tab.
+  const isActive = (link: string) => pathname.startsWith(link);
   const links = LINKS.map(({ link, label }) => (
     <Button
       key={link}
