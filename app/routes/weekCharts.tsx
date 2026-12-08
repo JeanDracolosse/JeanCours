@@ -1,33 +1,46 @@
 import React, { Suspense } from "react";
-import { Await, NavLink, useLoaderData, useNavigate } from "react-router";
-import { ActionIcon, Button, Flex, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { Await, useAsyncError, useLoaderData, useNavigate } from "react-router";
+import { ActionIcon, Flex, Group, Loader, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft, ArrowRight } from "tabler-icons-react";
-import FeelCard from "~/components/plan/feelCard";
-import WeekDaysCard from "~/components/plan/weekDaysCard";
-import WeekTotalsCard from "~/components/plan/weekTotalsCard";
-import type {
-  ActivityMetricsType,
-  DataSeriesType,
-  IndicatorThresholds,
-  PlanWeek,
-  TrainingLoadDaysType,
-} from "~/interfaces";
-import { monthDate } from "~/utils/formatters";
-import { readThresholds } from "~/utils/indicators";
+import { NextWeekWarnings, WeekAlerts } from "~/components/dashboard/alertCards";
+import { ProgressCard } from "~/components/dashboard/progressCard";
+import { SessionBlocks } from "~/components/dashboard/sessionBlocks";
+import { SectionLabel, StatusPill } from "~/components/dashboard/ui";
+import type { PlanWeek } from "~/interfaces";
+import {
+  type Alert,
+  type AlertLevel,
+  type AlertThresholds,
+  buildWeekFacts,
+  nextWeekAnnouncement,
+  readThresholds,
+  weekAlerts,
+  type WeekRuns,
+  weekStatus,
+  type WeekStatus,
+} from "~/utils/alerts";
+import { formatHoursMinutes, formatMeters as meters, monthDate } from "~/utils/formatters";
 import { isoWeekRange, shiftIsoWeek } from "~/utils/isoWeek";
-import { getMetricByActivity, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
-import { daysToRace, PLAN, planWeekFor, todayUtc } from "~/utils/plan";
-import { daysBetween, EMPTY_DAYS, weeklyLoad } from "~/utils/weekSeries";
+import { getIndex, getMetricByActivity, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
+import { daysToRace, isExceptionalWeek, PLAN, planWeekFor, todayUtc } from "~/utils/plan";
+import { longRunHours, weekBlocks } from "~/utils/sessions";
+import { EMPTY_DAYS } from "~/utils/weekSeries";
 
-// One value per run, for the totals and the list of runs.
-const RUN_METRICS = ["duration", "distance", "elevationGain", "activityName"];
+// Weeks of history before the shown one: the 6-week strips, their 4-week references and the light-week count.
+const HISTORY_WEEKS = 17;
+// Weeks before the shown one that need each run (longest run, rest days): the strips and their 4-week references.
+const RUNS_WEEKS = 9;
+const STRIP_WEEKS = 6;
 
 type WeekData = {
-  runs: ActivityMetricsType;
-  // This week's daily load (empty without a heart-rate threshold).
-  dailyLoad: TrainingLoadDaysType;
-  // Weekly distance, duration, elevationGain and tss of the 4 previous weeks then this one.
-  history: DataSeriesType;
+  alerts: Alert[];
+  // Levels of each alert over the last 6 weeks, this one last.
+  history: Record<string, AlertLevel[]>;
+  status: WeekStatus;
+  hours: number;
+  elevation: number;
+  // Next week's planned peaks above a threshold.
+  announcement: Alert[];
 };
 
 export async function loader({ params }: { params: { year: string; week: string } }) {
@@ -35,60 +48,85 @@ export async function loader({ params }: { params: { year: string; week: string 
   const week = parseInt(params.week);
   const range = isoWeekRange(year, week);
   const today = todayUtc();
-  const fourWeeksBefore = shiftIsoWeek(year, week, -4);
-  const mondays = [-4, -3, -2, -1, 0].map((delta) => {
-    const target = shiftIsoWeek(year, week, delta);
-    return isoWeekRange(target.year, target.week).from;
-  });
-  // The 4 previous weeks and this one, for the comparisons.
-  const fiveWeeks = { from: isoWeekRange(fourWeeksBefore.year, fourWeeksBefore.week).from, to: range.to };
+  const thresholds = readThresholds(process.env);
+  const first = shiftIsoWeek(year, week, -HISTORY_WEEKS);
+  const span = { from: isoWeekRange(first.year, first.week).from, to: range.to };
+  const next = shiftIsoWeek(year, week, 1);
+  const nextPlan = planWeekFor(isoWeekRange(next.year, next.week).from) ?? null;
 
-  // One promise for the page; one daily-load call gives both this week's days and the weekly TSS of the 5 weeks.
+  const runWeeks = Array.from({ length: RUNS_WEEKS + 1 }, (_, i) => shiftIsoWeek(year, week, i - RUNS_WEEKS));
+  // One promise for the page. A week whose runs fail to load only loses its longest run and rest days.
   const data: Promise<WeekData> = Promise.all([
-    getMetricByActivity(year, week, RUN_METRICS),
-    orFallback(getMetricSumByWeek(["distance", "duration", "elevationGain"], fiveWeeks), {} as DataSeriesType),
-    orFallback(getTrainingLoadByDay(fiveWeeks), EMPTY_DAYS),
-  ]).then(([runs, sums, allDays]) => {
-    // Days after today are dropped: for a future range the backend returns decayed values with no load.
-    const daily = daysBetween(allDays, fiveWeeks.from, today);
+    getIndex(span),
+    getMetricSumByWeek(["duration", "elevationGain"], span),
+    orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
+    Promise.all(
+      runWeeks.map((target) => orFallback(getMetricByActivity(target.year, target.week, ["duration"]), null))
+    ),
+  ]).then(([index, sums, daily, runLists]) => {
+    const runs: Record<string, WeekRuns> = {};
+    runWeeks.forEach((target, i) => {
+      const list = runLists[i];
+      if (list)
+        runs[isoWeekRange(target.year, target.week).from] = {
+          duration: list.duration ?? [],
+          startTimeLocal: list.startTimeLocal,
+        };
+    });
+    const facts = buildWeekFacts(index, sums, daily, runs, today);
+    const i = facts.findIndex((entry) => entry.monday === range.from);
+    if (i === -1) throw new Error("Semaine absente des données");
+    const alerts = weekAlerts(facts, i, thresholds);
+    const strip = Array.from({ length: STRIP_WEEKS }, (_, k) => i - STRIP_WEEKS + 1 + k).map((k) =>
+      k >= 0 ? weekAlerts(facts, k, thresholds) : null
+    );
+    const history = Object.fromEntries(
+      alerts.map((alert, a) => [alert.id, strip.map((weekly) => weekly?.[a].level ?? "ok")])
+    );
+    const longest = nextPlan ? longRunHours(nextPlan.long_description) : [];
+    const announcement = nextPlan
+      ? nextWeekAnnouncement(
+          {
+            hours: nextPlan.run_hours,
+            elevation: nextPlan.elevation_gain_m,
+            longest: longest.length ? Math.max(...longest) : null,
+            exceptional: isExceptionalWeek(nextPlan),
+          },
+          facts.slice(Math.max(0, i - 3), i + 1),
+          thresholds
+        )
+      : [];
     return {
-      runs,
-      dailyLoad: daysBetween(daily, range.from, range.to),
-      history: { ...sums, ...(daily.date.length ? { tss: weeklyLoad(mondays, daily).tss } : {}) },
+      alerts,
+      history,
+      status: weekStatus(alerts),
+      hours: facts[i].hours,
+      elevation: facts[i].elevation,
+      announcement,
     };
   });
 
-  return {
-    data,
-    plan: planWeekFor(range.from) ?? null,
-    thresholds: readThresholds(process.env),
-    today,
-    monday: range.from,
-    sunday: range.to,
-    year,
-    week,
-  };
+  return { data, plan: planWeekFor(range.from) ?? null, nextPlan, thresholds, today, monday: range.from, year, week };
 }
 
 function ErrorElement() {
+  const error = useAsyncError();
   return (
-    <Stack pl="xl" align="stretch" justify="flex-start">
-      <Title pt="xl" order={4}>
-        Pas de données sur cette semaine
-      </Title>
-      <Text c="dimmed">Laissez moi le temps de courir !</Text>
+    <Stack>
+      <Title order={4}>Pas de données sur cette semaine</Title>
+      <Text c="dimmed">{error instanceof Error ? error.message : String(error)}</Text>
     </Stack>
   );
 }
 
 export default function WeekCharts() {
-  const { data, plan, thresholds, today, monday, sunday, year, week } = useLoaderData() as {
-    data: WeekData;
+  const { data, plan, nextPlan, thresholds, today, monday, year, week } = useLoaderData() as {
+    data: Promise<WeekData>;
     plan: PlanWeek | null;
-    thresholds: IndicatorThresholds;
+    nextPlan: PlanWeek | null;
+    thresholds: AlertThresholds;
     today: string;
     monday: string;
-    sunday: string;
     year: number;
     week: number;
   };
@@ -99,57 +137,79 @@ export default function WeekCharts() {
   };
   const days = daysToRace(today);
   const subtitle = plan
-    ? [`Semaine ${plan.week} / ${PLAN.length}`, plan.week_type_label, days >= 0 && `J-${days}`]
-        .filter(Boolean)
-        .join(" · ")
-    : "Hors plan";
+    ? [`S${plan.week} / ${PLAN.length}`, days >= 0 && `J-${days}`].filter(Boolean).join(" · ")
+    : null;
+  const title = monthDate(monday);
 
   return (
-    <Stack gap="md">
-      <Group gap="xs" wrap="nowrap" justify="space-between">
-        <ActionIcon variant="light" size="lg" aria-label="Semaine précédente" onClick={() => goToWeek(-1)}>
-          <ArrowLeft />
+    <Stack gap={20}>
+      <Group gap={16} wrap="nowrap">
+        <ActionIcon variant="light" size={44} radius={8} aria-label="Semaine précédente" onClick={() => goToWeek(-1)}>
+          <ArrowLeft size={22} />
         </ActionIcon>
-        <Stack gap={0} align="center" style={{ flex: 1, minWidth: 0 }}>
-          <Title order={1} fz={{ base: 22, sm: 34 }} ta="center">
+        <Stack gap={8} align="center" style={{ flex: 1, minWidth: 0 }}>
+          <Title order={1} fz={{ base: 24, sm: 32 }} ta="center">
             Semaine du{" "}
-            <Text span c="primaryColor" inherit>
-              {monthDate(monday)}
+            <Text span c="var(--jc-accent)" inherit>
+              {title}
             </Text>
           </Title>
-          <Text c="dimmed" fz="sm" ta="center">
-            {subtitle}
-          </Text>
-          {(today < monday || today > sunday) && (
-            <Button component={NavLink} to="/weekCharts" variant="subtle" size="compact-sm">
-              Revenir à cette semaine
-            </Button>
-          )}
+          <Group gap={12} justify="center">
+            {subtitle && (
+              <Text fz={14} c="dimmed">
+                {subtitle}
+              </Text>
+            )}
+            <Suspense fallback={null}>
+              <Await resolve={data} errorElement={null}>
+                {({ status }) => <StatusPill status={status} />}
+              </Await>
+            </Suspense>
+          </Group>
         </Stack>
-        <ActionIcon variant="light" size="lg" aria-label="Semaine suivante" onClick={() => goToWeek(1)}>
-          <ArrowRight />
+        <ActionIcon variant="light" size={44} radius={8} aria-label="Semaine suivante" onClick={() => goToWeek(1)}>
+          <ArrowRight size={22} />
         </ActionIcon>
       </Group>
       <Suspense
         fallback={
-          <Flex justify="center" align="center">
+          <Flex justify="center">
             <Loader size={50} />
           </Flex>
         }
       >
         <Await resolve={data} errorElement={<ErrorElement />}>
-          {({ runs: { startTimeLocal, activityName, ...runMetrics }, dailyLoad, history }) => (
-            <Stack gap="xl">
-              <WeekTotalsCard
-                monday={monday}
-                plan={plan}
-                runs={runMetrics}
-                startTimes={startTimeLocal}
-                history={history}
-                today={today}
-              />
-              <WeekDaysCard plan={plan} runs={runMetrics} names={activityName ?? []} startTimes={startTimeLocal} />
-              <FeelCard monday={monday} plan={plan} dailyLoad={dailyLoad} thresholds={thresholds} />
+          {({ alerts, history, hours, elevation, announcement }) => (
+            <Stack gap={20}>
+              {plan && (
+                <>
+                  <SectionLabel>Séances</SectionLabel>
+                  <SessionBlocks blocks={weekBlocks(plan)} />
+                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
+                    <ProgressCard
+                      label="Course"
+                      done={formatHoursMinutes(hours)}
+                      target={`/ ${formatHoursMinutes(plan.run_hours)}`}
+                      ratio={plan.run_hours > 0 ? hours / plan.run_hours : 1}
+                    />
+                    <ProgressCard
+                      label="D+"
+                      done={meters(elevation)}
+                      target={`/ ${meters(plan.elevation_gain_m)}`}
+                      ratio={plan.elevation_gain_m > 0 ? elevation / plan.elevation_gain_m : 1}
+                    />
+                  </SimpleGrid>
+                </>
+              )}
+              {nextPlan && (
+                <>
+                  <SectionLabel>Semaine prochaine</SectionLabel>
+                  <NextWeekWarnings alerts={announcement} thresholds={thresholds} />
+                  <SessionBlocks blocks={weekBlocks(nextPlan)} quiet />
+                </>
+              )}
+              <SectionLabel>Alertes</SectionLabel>
+              <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />
             </Stack>
           )}
         </Await>

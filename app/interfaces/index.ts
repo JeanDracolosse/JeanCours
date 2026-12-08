@@ -10,9 +10,7 @@ export type ActivityMetricsType = DataSeriesType & { startTimeLocal: string[]; a
 
 export type DateRange = { from?: string; to?: string };
 
-// hrTSS, fitness (CTL), fatigue (ATL) and form (TSB). Weekly arrays are aligned with /index.
-export type TrainingLoadWeeksType = { tss: MetricValue[]; ctl: MetricValue[]; atl: MetricValue[]; tsb: MetricValue[] };
-
+// Daily hrTSS, fitness (CTL), fatigue (ATL) and form (TSB, from the day before).
 export type TrainingLoadDaysType = { date: string[]; tss: number[]; ctl: number[]; atl: number[]; tsb: number[] };
 
 // Season plan export (app/data/saison-2027-complet.json). Only the parts the site reads are typed.
@@ -94,46 +92,4 @@ export type PlanWeek = {
   long_category: string;
   long_description: string;
   strength: WeekStrength;
-};
-
-// null status: no threshold to compare with (missing data or threshold not set).
-export type IndicatorStatus = "ok" | "orange" | null;
-
-export type Indicator = { value: number | null; status: IndicatorStatus };
-
-// Optional threshold from .env; without it freshness has no color.
-export type IndicatorThresholds = { tsbOrangeBelow?: number };
-
-// Chart types
-
-// One backend metric as a chart shows it.
-export type ChartMetric = {
-  metric: string;
-  // sum / avg: /metricsSumByWeek or /metricsAvgByWeek (season), /metricsByActivity (week, one value per run).
-  // trainingLoad: a key of /trainingLoad (weekly). computed: worked out on the page (e.g. weekly monotony).
-  aggregation: "sum" | "avg" | "trainingLoad" | "computed";
-  // Stored value → displayed value (e.g. seconds → hours). Identity when missing.
-  scale?: (value: number) => number;
-  format: (value: number) => string;
-  // Lower is better (e.g. pace in min/km): the axis is reversed so better is up.
-  lowerIsBetter?: boolean;
-  // Legend name, for charts with several series (zones).
-  name?: string;
-};
-
-// trend: one metric, one small chart (column for a week's total, line for a level). zones: 5 metrics stacked at 100 %.
-export type ChartSpec = {
-  label: string;
-  kind: "trend" | "zones";
-  type?: "line" | "column";
-  metrics: ChartMetric[];
-};
-
-// One card of the season page.
-export type ChartGroup = {
-  id: string;
-  title: string;
-  description: JSX.Element;
-  icon: (iconColor: string, size: number) => JSX.Element;
-  charts: ChartSpec[];
 };

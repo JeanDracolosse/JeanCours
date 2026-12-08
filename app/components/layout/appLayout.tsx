@@ -55,7 +55,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <AppShell.Navbar p="md">
         <Stack gap={4}>{links}</Stack>
       </AppShell.Navbar>
-      <AppShell.Main>
+      <AppShell.Main bg="var(--jc-page)">
         <Container p="0">{children}</Container>
       </AppShell.Main>
     </AppShell>

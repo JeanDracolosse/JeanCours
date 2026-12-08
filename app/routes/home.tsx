@@ -36,13 +36,13 @@ export default function Home() {
             <Anchor component={NavLink} to="/weekCharts" fw={700}>
               Semaine
             </Anchor>{" "}
-            – le plan de la semaine en cours, ce qui reste à faire, la forme, et chaque sortie
+            – les séances du plan, les totaux, la semaine prochaine et les alertes de charge
           </List.Item>
           <List.Item>
             <Anchor component={NavLink} to="/charts" fw={700}>
               Saison
             </Anchor>{" "}
-            – le plan contre le réalisé, la forme et la fatigue, les repères du dimanche et les métriques par semaine
+            – le plan contre le réalisé semaine par semaine, les grosses séances à venir et les semaines en alerte
           </List.Item>
           <List.Item>
             <Anchor component={NavLink} to="/renfo" fw={700}>

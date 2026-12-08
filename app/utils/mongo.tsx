@@ -1,10 +1,4 @@
-import type {
-  ActivityMetricsType,
-  DataSeriesType,
-  DateRange,
-  TrainingLoadDaysType,
-  TrainingLoadWeeksType,
-} from "../interfaces";
+import type { ActivityMetricsType, DataSeriesType, DateRange, TrainingLoadDaysType } from "../interfaces";
 
 // Calls the backend API (BACKEND_URL). Throws on any non-2xx answer, with the backend's `detail` as message.
 async function fetchApi<T>(path: string, params: URLSearchParams = new URLSearchParams()): Promise<T> {
@@ -49,15 +43,7 @@ export function getMetricSumByWeek(metricList: string[], range?: DateRange): Pro
   return fetchApi("/metricsSumByWeek", rangeParams(range, metricList));
 }
 
-export function getMetricAvgByWeek(metricList: string[], range?: DateRange): Promise<DataSeriesType> {
-  return fetchApi("/metricsAvgByWeek", rangeParams(range, metricList));
-}
-
-// Both throw a 409 error when no heart-rate threshold is stored in the backend.
-export function getTrainingLoad(range?: DateRange): Promise<TrainingLoadWeeksType> {
-  return fetchApi("/trainingLoad", rangeParams(range));
-}
-
+// Throws a 409 error when no heart-rate threshold is stored in the backend.
 export function getTrainingLoadByDay(range?: DateRange): Promise<TrainingLoadDaysType> {
   return fetchApi("/trainingLoadByDay", rangeParams(range));
 }

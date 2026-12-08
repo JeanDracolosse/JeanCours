@@ -1,153 +1,333 @@
 import React, { Suspense } from "react";
-import { Await, useAsyncError, useLoaderData, useNavigate } from "react-router";
-import { Flex, Loader, Stack, Text, Title } from "@mantine/core";
-import { CalendarStats, ClipboardList } from "tabler-icons-react";
-import Charts from "~/components/chart/charts";
-import ChartCard from "~/components/chart/chartCard";
-import PlanChart from "~/components/chart/planChart";
-import SundayIndicators from "~/components/plan/sundayIndicators";
-import type { DataSeriesType } from "~/interfaces";
-import { CHART_GROUPS, metricsOf, SEASON_START } from "~/utils/charts";
-import { longDate, shortDate } from "~/utils/formatters";
-import { readThresholds } from "~/utils/indicators";
-import { isoWeekRange, shiftIsoWeek, toIsoWeek, weekChartsPath } from "~/utils/isoWeek";
-import { getIndex, getMetricAvgByWeek, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
-import { daysToRace, PLAN, PLAN_START, planWeekFor, RACE_DATE, todayUtc } from "~/utils/plan";
-import { finishedWeeks, planProgress, weeklyProgress, type WeekProgress } from "~/utils/planProgress";
-import { EMPTY_DAYS, weeklyLoad } from "~/utils/weekSeries";
+import { Await, Link, useAsyncError, useLoaderData, useNavigate } from "react-router";
+import { ActionIcon, Flex, Group, Loader, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { ArrowLeft, ArrowRight } from "tabler-icons-react";
+import { ProgressCard } from "~/components/dashboard/progressCard";
+import { type AlertWeek, SeasonAlertCards, UpcomingCards } from "~/components/dashboard/seasonCards";
+import { type Phase, type SeasonColumn, SeasonWeeks } from "~/components/dashboard/seasonWeeks";
+import { SectionLabel } from "~/components/dashboard/ui";
+import {
+  type Alert,
+  buildWeekFacts,
+  lightWeeks,
+  readThresholds,
+  weekAlerts,
+  type WeekRuns,
+  weekStatus,
+  type WeekStatus,
+} from "~/utils/alerts";
+import { formatHoursMinutes, formatMeters as meters, shortDate } from "~/utils/formatters";
+import { addDays, toIsoWeek, weekChartsPath } from "~/utils/isoWeek";
+import { getIndex, getMetricByActivity, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
+import { daysToRace, PLAN, planWeekFor, SEASON, todayUtc } from "~/utils/plan";
+import { currentSeasonYear, PLAN_YEAR, seasonFor } from "~/utils/season";
+import { bigSessions } from "~/utils/sessions";
+import { EMPTY_DAYS } from "~/utils/weekSeries";
 
-// The Sunday indicators also show the weeks just before the plan, so the table is never empty.
-const WEEKS_BEFORE_PLAN = 4;
-const planStartWeek = toIsoWeek(PLAN_START);
-const shiftedStart = shiftIsoWeek(planStartWeek.year, planStartWeek.week, -WEEKS_BEFORE_PLAN);
-const INDICATORS_FROM = isoWeekRange(shiftedStart.year, shiftedStart.week).from;
+// Weeks of history before the season, for the first weeks' alerts (4-week references, light-week count).
+const HISTORY_WEEKS = 12;
+// Weeks before the season that need each run, for the first weeks' longest-run reference.
+const RUNS_WEEKS_BEFORE = 4;
 
-function PlanHeader({ today }: { today: string }) {
-  const current = planWeekFor(today);
-  const days = daysToRace(today);
-  if (days < 0) return null;
-  return (
-    <Title order={2} fz={{ base: 18, sm: 26 }}>
-      Jour J le{" "}
-      <Text span c="primaryColor" inherit>
-        {longDate(RACE_DATE)}
-      </Text>{" "}
-      ·{" "}
-      <Text span c="primaryColor" inherit>
-        J-{days}
-      </Text>
-      {current ? (
-        <>
-          {" "}
-          · semaine{" "}
-          <Text span c="primaryColor" inherit>
-            {current.week} / {PLAN.length}
-          </Text>
-        </>
-      ) : (
-        <> · le plan commence le {longDate(PLAN_START)}</>
-      )}
-    </Title>
-  );
+type SeasonWeek = {
+  monday: string;
+  hours: number;
+  elevation: number;
+  status: WeekStatus;
+  // Only the orange and red ones.
+  alerts: Alert[];
+  light: boolean;
+};
+
+type SeasonData = { weeks: SeasonWeek[] };
+
+const mondaysBetween = (from: string, to: string) => {
+  const mondays: string[] = [];
+  for (let day = from; day <= to; day = addDays(day, 7)) mondays.push(day);
+  return mondays;
+};
+
+export async function loader({ params }: { params: { year?: string } }) {
+  const today = todayUtc();
+  const year = params.year ? parseInt(params.year) : currentSeasonYear(today);
+  const season = seasonFor(year);
+  const thresholds = readThresholds(process.env);
+  const to = season.to < today ? season.to : today;
+  const historyFrom = addDays(season.from, -7 * HISTORY_WEEKS);
+  const runMondays = season.from > today ? [] : mondaysBetween(addDays(season.from, -7 * RUNS_WEEKS_BEFORE), to);
+  const span = { from: historyFrom, to };
+
+  // One promise for the page; a season still to come has no data yet.
+  const data: Promise<SeasonData> =
+    season.from > today
+      ? Promise.resolve({ weeks: [] })
+      : Promise.all([
+          getIndex(span),
+          getMetricSumByWeek(["duration", "elevationGain"], span),
+          orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
+          Promise.all(
+            runMondays.map((monday) => {
+              const { year: isoYear, week } = toIsoWeek(monday);
+              return orFallback(getMetricByActivity(isoYear, week, ["duration"]), null);
+            })
+          ),
+        ]).then(([index, sums, daily, runLists]) => {
+          const runs: Record<string, WeekRuns> = {};
+          runMondays.forEach((monday, i) => {
+            const list = runLists[i];
+            if (list) runs[monday] = { duration: list.duration ?? [], startTimeLocal: list.startTimeLocal };
+          });
+          const facts = buildWeekFacts(index, sums, daily, runs, today);
+          const light = lightWeeks(facts, thresholds);
+          let weeks = facts.flatMap((week, i): SeasonWeek[] => {
+            if (week.monday < season.from || week.monday > season.to) return [];
+            const alerts = weekAlerts(facts, i, thresholds);
+            return [
+              {
+                monday: week.monday,
+                hours: week.hours,
+                elevation: week.elevation,
+                status: weekStatus(alerts),
+                alerts: alerts.filter((alert) => alert.level !== "ok"),
+                light: light[i],
+              },
+            ];
+          });
+          // Without a plan, the season is the weeks between the first and the last run.
+          if (!season.plan) {
+            const ran = weeks.flatMap((week, i) => (week.hours > 0 ? [i] : []));
+            weeks = ran.length ? weeks.slice(ran[0], ran[ran.length - 1] + 1) : [];
+          }
+          return { weeks };
+        });
+
+  return { data, year, plan: season.plan, today, lastYear: Math.max(PLAN_YEAR, currentSeasonYear(today)) };
 }
 
 function ErrorElement() {
   const error = useAsyncError();
   return (
-    <Stack pl="xl" align="stretch" justify="flex-start">
-      <Title pt="xl" order={4}>
-        Impossible de charger les données de la saison
-      </Title>
+    <Stack>
+      <Title order={4}>Impossible de charger les données de la saison</Title>
       <Text c="dimmed">{error instanceof Error ? error.message : String(error)}</Text>
     </Stack>
   );
 }
 
-type SeasonData = { index: string[]; values: DataSeriesType; weeks: WeekProgress[] };
+const LEVEL = { ok: "ok", vigilance: "orange", stop: "red" } as const;
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-// Weekly sums the indicators need, whatever the chart cards show.
-const INDICATOR_SUMS = ["duration", "distance", "elevationGain"];
+// Consecutive plan weeks of the same phase; « Base (Daniels I/II) » is shown as « Base ».
+const PHASES: Phase[] = SEASON.weeks.reduce<Phase[]>((phases, week) => {
+  const name = week.phase_label.replace(/\s*\(.*\)$/, "");
+  const last = phases[phases.length - 1];
+  if (last?.name === name) last.weeks++;
+  else phases.push({ name, weeks: 1 });
+  return phases;
+}, []);
 
-export async function loader() {
-  const thresholds = readThresholds(process.env);
-  const today = todayUtc();
-  // Up to today: without `to`, the backend stops at the last run's week and drops recent weeks without runs.
-  const season = { from: SEASON_START, to: today };
-  // One promise for the page. The weekly load is derived from the daily load (as the backend's /trainingLoad does),
-  // which also feeds monotony and rest days; a 409 (no heart-rate threshold) leaves only the load parts empty.
-  const data: Promise<SeasonData> = Promise.all([
-    getIndex(season),
-    getMetricSumByWeek([...new Set([...metricsOf("sum"), ...INDICATOR_SUMS])], season),
-    getMetricAvgByWeek(metricsOf("avg"), season),
-    orFallback(getTrainingLoadByDay(season), EMPTY_DAYS),
-  ]).then(([index, sums, averages, daily]) => {
-    const load = weeklyLoad(index, daily);
-    const weeks = weeklyProgress({ index, sums, load, daily, thresholds });
-    const monotony = weeks.map((week) => week.monotony.value);
-    return { index, weeks, values: { ...averages, ...sums, ...load, monotony } };
+function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string; open: (monday: string) => void }) {
+  const byMonday = new Map(weeks.map((week) => [week.monday, week]));
+  const current = planWeekFor(today);
+  const columns: SeasonColumn[] = PLAN.map((plan) => {
+    const week = byMonday.get(plan.start);
+    return {
+      monday: plan.start,
+      label: `S${plan.week}`,
+      planned: plan.run_hours,
+      done: week?.hours ?? 0,
+      level: week && plan.start <= today ? LEVEL[week.status] : null,
+      current: plan.week === current?.week,
+    };
   });
-  return { data, today };
+  const plannedHours = sum(PLAN.map((plan) => plan.run_hours));
+  const plannedElevation = sum(PLAN.map((plan) => plan.elevation_gain_m));
+  const passed = PLAN.filter((plan) => plan.end < today);
+  const doneHours = sum(weeks.map((week) => week.hours));
+  const doneElevation = sum(weeks.map((week) => week.elevation));
+  const upcoming = today > PLAN[PLAN.length - 1].end ? [] : bigSessions(current?.week ?? 0);
+  const alertWeeks: AlertWeek[] = weeks
+    .filter((week) => week.status !== "ok" && week.monday <= today)
+    .reverse()
+    .map((week) => ({
+      label: `S${planWeekFor(week.monday)?.week} · ${shortDate(week.monday)}`,
+      monday: week.monday,
+      status: week.status,
+      alerts: week.alerts,
+    }));
+
+  return (
+    <Stack gap={20}>
+      <SectionLabel>Total</SectionLabel>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
+        <ProgressCard
+          label="Course"
+          done={formatHoursMinutes(doneHours)}
+          target={`/ ${formatHoursMinutes(plannedHours)}`}
+          ratio={doneHours / plannedHours}
+          planned={sum(passed.map((plan) => plan.run_hours)) / plannedHours}
+          big
+        />
+        <ProgressCard
+          label="D+"
+          done={meters(doneElevation)}
+          target={`/ ${meters(plannedElevation)}`}
+          ratio={doneElevation / plannedElevation}
+          planned={sum(passed.map((plan) => plan.elevation_gain_m)) / plannedElevation}
+          big
+        />
+      </SimpleGrid>
+      <SectionLabel>Semaines</SectionLabel>
+      <SeasonWeeks columns={columns} phases={PHASES} onOpen={open} />
+      {upcoming.length > 0 && (
+        <>
+          <SectionLabel>À venir</SectionLabel>
+          <UpcomingCards
+            sessions={upcoming.map((session) => ({
+              label: `S${session.week} · ${shortDate(session.start)}`,
+              monday: session.start,
+              item: session.item,
+            }))}
+            onOpen={open}
+          />
+        </>
+      )}
+      {alertWeeks.length > 0 && (
+        <>
+          <SectionLabel>Alertes</SectionLabel>
+          <SeasonAlertCards weeks={alertWeeks} onOpen={open} />
+        </>
+      )}
+    </Stack>
+  );
+}
+
+function FreeSeason({ weeks, open }: { weeks: SeasonWeek[]; open: (monday: string) => void }) {
+  if (weeks.length === 0) return null;
+  const total = sum(weeks.map((week) => week.hours));
+  const columns: SeasonColumn[] = weeks.map((week) => ({
+    monday: week.monday,
+    label: shortDate(week.monday),
+    done: week.hours,
+    level: LEVEL[week.status],
+    current: false,
+    tag: week.light ? "légère" : undefined,
+  }));
+  const alertWeeks: AlertWeek[] = weeks
+    .filter((week) => week.status !== "ok")
+    .reverse()
+    .map((week) => ({ label: shortDate(week.monday), monday: week.monday, status: week.status, alerts: week.alerts }));
+
+  return (
+    <Stack gap={20}>
+      <SectionLabel>Total</SectionLabel>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
+        <ProgressCard label="Course" done={formatHoursMinutes(total)} big />
+        <ProgressCard label="Moyenne" done={formatHoursMinutes(total / weeks.length)} target="/ sem." big />
+      </SimpleGrid>
+      <SectionLabel>Semaines</SectionLabel>
+      <SeasonWeeks columns={columns} onOpen={open} />
+      {alertWeeks.length > 0 && (
+        <>
+          <SectionLabel>Alertes</SectionLabel>
+          <SeasonAlertCards weeks={alertWeeks} onOpen={open} />
+        </>
+      )}
+    </Stack>
+  );
+}
+
+function subtitle(plan: boolean, weeks: SeasonWeek[], today: string): string | null {
+  if (plan) {
+    const current = planWeekFor(today);
+    const days = daysToRace(today);
+    return (
+      [current && `S${current.week} / ${PLAN.length}`, days >= 0 && `J-${days}`].filter(Boolean).join(" · ") || null
+    );
+  }
+  if (weeks.length === 0) return null;
+  const count = weeks.length;
+  return `${shortDate(weeks[0].monday)} → ${shortDate(weeks[count - 1].monday)} · ${count} semaine${count > 1 ? "s" : ""}`;
 }
 
 export default function SeasonCharts() {
-  const { data, today } = useLoaderData() as { data: SeasonData; today: string };
+  const { data, year, plan, today, lastYear } = useLoaderData() as {
+    data: Promise<SeasonData>;
+    year: number;
+    plan: boolean;
+    today: string;
+    lastYear: number;
+  };
   const navigate = useNavigate();
+  const open = (monday: string) => navigate(weekChartsPath(monday));
+  const planSubtitle = plan ? subtitle(true, [], today) : null;
 
   return (
-    <Stack gap="md">
-      <Title order={1} fz={{ base: 26, sm: 34 }}>
-        Saison
-      </Title>
-      <PlanHeader today={today} />
+    <Stack gap={20}>
+      <Group gap={16} wrap="nowrap">
+        <ActionIcon
+          component={Link}
+          to={`/charts/${year - 1}`}
+          variant="light"
+          size={44}
+          radius={8}
+          aria-label="Saison précédente"
+        >
+          <ArrowLeft size={22} />
+        </ActionIcon>
+        <Stack gap={6} align="center" style={{ flex: 1, minWidth: 0 }}>
+          <Title order={1} fz={{ base: 24, sm: 32 }} ta="center">
+            Saison{" "}
+            <Text span c="var(--jc-accent)" inherit>
+              {year}
+            </Text>
+          </Title>
+          {plan ? (
+            planSubtitle && (
+              <Text fz={14} c="dimmed">
+                {planSubtitle}
+              </Text>
+            )
+          ) : (
+            <Suspense fallback={null}>
+              <Await resolve={data} errorElement={null}>
+                {({ weeks }) => (
+                  <Text fz={14} c="dimmed">
+                    {subtitle(false, weeks, today)}
+                  </Text>
+                )}
+              </Await>
+            </Suspense>
+          )}
+        </Stack>
+        {year < lastYear ? (
+          <ActionIcon
+            component={Link}
+            to={`/charts/${year + 1}`}
+            variant="light"
+            size={44}
+            radius={8}
+            aria-label="Saison suivante"
+          >
+            <ArrowRight size={22} />
+          </ActionIcon>
+        ) : (
+          <ActionIcon variant="light" size={44} radius={8} aria-label="Saison suivante" disabled>
+            <ArrowRight size={22} />
+          </ActionIcon>
+        )}
+      </Group>
       <Suspense
         fallback={
-          <Flex justify="center" align="center">
+          <Flex justify="center">
             <Loader size={50} />
           </Flex>
         }
       >
         <Await resolve={data} errorElement={<ErrorElement />}>
-          {({ index, values, weeks }) => (
-            <Stack gap="xl">
-              <ChartCard
-                id="plan"
-                title="Volume prévu et réalisé"
-                icon={(color, size) => <ClipboardList size={size} strokeWidth={1.5} color={color} />}
-                description={
-                  <Text>
-                    Heures de course (ou D+, depuis la légende) prévues par le plan en gris, faites en couleur. Les
-                    semaines allégées sont marquées en fond, le plafond hebdo en pointillé. Cliquer sur une semaine
-                    ouvre son détail.
-                  </Text>
-                }
-              >
-                <PlanChart progress={planProgress(weeks)} />
-              </ChartCard>
-              <ChartCard
-                id="indicators"
-                title="Repères"
-                icon={(color, size) => <CalendarStats size={size} strokeWidth={1.5} color={color} />}
-                description={
-                  <Text>
-                    Une ligne par semaine terminée, depuis {WEEKS_BEFORE_PLAN} semaines avant le plan. Orange : volume
-                    au-delà de +15 % ou en deçà de -25 % du plan, forme en baisse 3 semaines de suite hors semaines
-                    allégées, monotonie, km par rapport aux 3 semaines précédentes et jours de repos au-delà des seuils
-                    du plan. La fraîcheur n’a une couleur que si son seuil est réglé.
-                  </Text>
-                }
-              >
-                <SundayIndicators weeks={finishedWeeks(weeks, INDICATORS_FROM, today)} />
-              </ChartCard>
-              <Charts
-                groups={CHART_GROUPS}
-                values={values}
-                categories={index}
-                axisLabel={shortDate}
-                tooltipLabel={(monday) => `Semaine du ${shortDate(monday)}`}
-                onClick={(monday) => navigate(weekChartsPath(monday))}
-              />
-            </Stack>
-          )}
+          {({ weeks }) =>
+            plan ? <PlanSeason weeks={weeks} today={today} open={open} /> : <FreeSeason weeks={weeks} open={open} />
+          }
         </Await>
       </Suspense>
     </Stack>
