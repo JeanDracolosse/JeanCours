@@ -1,35 +1,17 @@
-import React, { Suspense } from "react";
-import { Await, Link, useAsyncError, useLoaderData, useNavigate } from "react-router";
-import { ActionIcon, Flex, Group, Loader, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { ArrowLeft, ArrowRight } from "tabler-icons-react";
+import React from "react";
+import { useLoaderData, useNavigate } from "react-router";
+import { SimpleGrid, Stack, Text } from "@mantine/core";
+import { AsyncError, Deferred, PageHeader, PageLoader } from "~/components/dashboard/page";
 import { ProgressCard } from "~/components/dashboard/progressCard";
-import { type AlertWeek, SeasonAlertCards, UpcomingCards } from "~/components/dashboard/seasonCards";
+import { type AlertWeek, SeasonAlertCards } from "~/components/dashboard/seasonCards";
 import { type Phase, type SeasonColumn, SeasonWeeks } from "~/components/dashboard/seasonWeeks";
 import { SectionLabel } from "~/components/dashboard/ui";
-import {
-  type Alert,
-  alertsByWeek,
-  buildWeekFacts,
-  readThresholds,
-  type WeekRuns,
-  weekStatus,
-  type WeekStatus,
-} from "~/utils/alerts";
+import { type Alert, alertsByWeek, readThresholds, weekStatus, type WeekStatus } from "~/utils/alerts";
 import { formatHoursMinutes, formatMeters as meters, shortDate } from "~/utils/formatters";
-import { addDays, toIsoWeek, weekChartsPath } from "~/utils/isoWeek";
-import {
-  getIndex,
-  getMetricByActivity,
-  getMetricSumByWeek,
-  getTrainingLoadByDay,
-  mapWithLimit,
-  orFallback,
-  RUN_CALLS_AT_ONCE,
-} from "~/utils/mongo";
-import { daysToRace, PLAN, planWeekFor, SEASON, todayUtc } from "~/utils/plan";
+import { addDays, weekChartsPath } from "~/utils/isoWeek";
+import { getWeekFacts } from "~/utils/mongo";
+import { PLAN, planLine, planWeekFor, SEASON, todayUtc } from "~/utils/plan";
 import { currentSeasonYear, PLAN_YEAR, seasonFor } from "~/utils/season";
-import { bigSessions } from "~/utils/sessions";
-import { EMPTY_DAYS } from "~/utils/weekSeries";
 
 // Weeks of history before the season, for the first weeks' alerts (4-week references, light-week count).
 const HISTORY_WEEKS = 12;
@@ -71,21 +53,7 @@ export async function loader({ params }: { params: { year?: string } }) {
   const data: Promise<SeasonData> =
     season.from > today
       ? Promise.resolve({ weeks: [] })
-      : Promise.all([
-          getIndex(span),
-          getMetricSumByWeek(["duration", "elevationGain"], span),
-          orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
-          mapWithLimit(runMondays, RUN_CALLS_AT_ONCE, (monday) => {
-            const { year: isoYear, week } = toIsoWeek(monday);
-            return orFallback(getMetricByActivity(isoYear, week, ["duration"]), null);
-          }),
-        ]).then(([index, sums, daily, runLists]) => {
-          const runs: Record<string, WeekRuns> = {};
-          runMondays.forEach((monday, i) => {
-            const list = runLists[i];
-            if (list) runs[monday] = { duration: list.duration ?? [], startTimeLocal: list.startTimeLocal };
-          });
-          const facts = buildWeekFacts(index, sums, daily, runs, today);
+      : getWeekFacts(span, runMondays, today).then((facts) => {
           const byWeek = alertsByWeek(facts, thresholds);
           let weeks = facts.flatMap((week, i): SeasonWeek[] => {
             if (week.monday < season.from || week.monday > season.to) return [];
@@ -113,16 +81,6 @@ export async function loader({ params }: { params: { year?: string } }) {
 }
 
 export const meta = ({ data }: { data?: { year: number } }) => [{ title: `Saison ${data?.year ?? ""} · Jean Cours` }];
-
-function ErrorElement() {
-  const error = useAsyncError();
-  return (
-    <Stack>
-      <Title order={4}>Impossible de charger les données de la saison</Title>
-      <Text c="dimmed">{error instanceof Error ? error.message : String(error)}</Text>
-    </Stack>
-  );
-}
 
 const LEVEL = { ok: "ok", vigilance: "orange", stop: "red" } as const;
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -155,7 +113,6 @@ function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string
   const passed = PLAN.filter((plan) => plan.end < today);
   const doneHours = sum(weeks.map((week) => week.hours));
   const doneElevation = sum(weeks.map((week) => week.elevation));
-  const upcoming = today > PLAN[PLAN.length - 1].end ? [] : bigSessions(current?.week ?? 0);
   const alertWeeks: AlertWeek[] = weeks
     .filter((week) => week.status !== "ok" && week.monday <= today)
     .reverse()
@@ -189,19 +146,6 @@ function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string
       </SimpleGrid>
       <SectionLabel>Semaines</SectionLabel>
       <SeasonWeeks columns={columns} phases={PHASES} onOpen={open} />
-      {upcoming.length > 0 && (
-        <>
-          <SectionLabel>À venir</SectionLabel>
-          <UpcomingCards
-            sessions={upcoming.map((session) => ({
-              label: `S${session.week} · ${shortDate(session.start)}`,
-              monday: session.start,
-              item: session.item,
-            }))}
-            onOpen={open}
-          />
-        </>
-      )}
       {alertWeeks.length > 0 && (
         <>
           <SectionLabel>Alertes</SectionLabel>
@@ -248,97 +192,52 @@ function FreeSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string
   );
 }
 
-function subtitle(plan: boolean, weeks: SeasonWeek[], today: string): string | null {
-  if (plan) {
-    const current = planWeekFor(today);
-    const days = daysToRace(today);
-    return (
-      [current && `S${current.week} / ${PLAN.length}`, days >= 0 && `J-${days}`].filter(Boolean).join(" · ") || null
-    );
-  }
+// A season without a plan: from its first to its last week with runs.
+function freeSubtitle(weeks: SeasonWeek[]): string | null {
   if (weeks.length === 0) return null;
   const count = weeks.length;
   return `${shortDate(weeks[0].monday)} → ${shortDate(weeks[count - 1].monday)} · ${count} semaine${count > 1 ? "s" : ""}`;
 }
 
+const Subtitle = ({ text }: { text: string | null }) =>
+  text && (
+    <Text fz={14} c="dimmed">
+      {text}
+    </Text>
+  );
+
 export default function SeasonCharts() {
   const { data, year, plan, today, lastYear } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const open = (monday: string) => navigate(weekChartsPath(monday));
-  const planSubtitle = plan ? subtitle(true, [], today) : null;
 
   return (
     <Stack gap={20}>
-      <Group gap={16} wrap="nowrap">
-        <ActionIcon
-          component={Link}
-          to={`/charts/${year - 1}`}
-          variant="light"
-          size={44}
-          radius={8}
-          aria-label="Saison précédente"
-        >
-          <ArrowLeft size={22} />
-        </ActionIcon>
-        <Stack gap={6} align="center" style={{ flex: 1, minWidth: 0 }}>
-          <Title order={1} fz={{ base: 24, sm: 32 }} ta="center">
-            Saison{" "}
-            <Text span c="var(--jc-accent)" inherit>
-              {year}
-            </Text>
-          </Title>
-          {plan ? (
-            planSubtitle && (
-              <Text fz={14} c="dimmed">
-                {planSubtitle}
-              </Text>
-            )
-          ) : (
-            <Suspense fallback={null}>
-              <Await resolve={data} errorElement={null}>
-                {({ weeks }) => (
-                  <Text fz={14} c="dimmed">
-                    {subtitle(false, weeks, today)}
-                  </Text>
-                )}
-              </Await>
-            </Suspense>
-          )}
-        </Stack>
-        {year < lastYear ? (
-          <ActionIcon
-            component={Link}
-            to={`/charts/${year + 1}`}
-            variant="light"
-            size={44}
-            radius={8}
-            aria-label="Saison suivante"
-          >
-            <ArrowRight size={22} />
-          </ActionIcon>
-        ) : (
-          <ActionIcon variant="light" size={44} radius={8} aria-label="Saison suivante" disabled>
-            <ArrowRight size={22} />
-          </ActionIcon>
-        )}
-      </Group>
-      <Suspense
-        fallback={
-          <Flex justify="center">
-            <Loader size={50} />
-          </Flex>
-        }
+      <PageHeader
+        prefix="Saison"
+        accent={year}
+        previous={{ label: "Saison précédente", to: `/charts/${year - 1}` }}
+        next={{ label: "Saison suivante", to: year < lastYear ? `/charts/${year + 1}` : null }}
       >
-        <Await resolve={data} errorElement={<ErrorElement />}>
-          {({ weeks }) =>
-            plan ? (
-              <PlanSeason weeks={weeks} today={today} open={open} />
-            ) : (
-              <FreeSeason weeks={weeks} today={today} open={open} />
-            )
-          }
-        </Await>
-      </Suspense>
+        {plan ? (
+          <Subtitle text={planLine(planWeekFor(today)?.week, today)} />
+        ) : (
+          <Deferred resolve={data}>{({ weeks }) => <Subtitle text={freeSubtitle(weeks)} />}</Deferred>
+        )}
+      </PageHeader>
+      <Deferred
+        resolve={data}
+        fallback={PageLoader}
+        error={<AsyncError title="Impossible de charger les données de la saison" />}
+      >
+        {({ weeks }) =>
+          plan ? (
+            <PlanSeason weeks={weeks} today={today} open={open} />
+          ) : (
+            <FreeSeason weeks={weeks} today={today} open={open} />
+          )
+        }
+      </Deferred>
     </Stack>
   );
 }

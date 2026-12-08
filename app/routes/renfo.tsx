@@ -9,8 +9,10 @@ export async function loader() {
   return { currentPhase: planWeekFor(todayUtc())?.strength.phase ?? SEASON.strength_phases[0].id };
 }
 
+export const meta = () => [{ title: "Renfo · Jean Cours" }];
+
 export default function Renfo() {
-  const { currentPhase } = useLoaderData() as { currentPhase: string };
+  const { currentPhase } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
   const phase = searchParams.get("phase") ?? currentPhase;
 
@@ -21,9 +23,10 @@ export default function Renfo() {
       .map((variant) => `Variante : ${variant.label}`);
 
   return (
-    <Stack gap="md">
-      <Title order={1}>Renfo</Title>
-      <Text c="dimmed">Les séances de la saison, phase par phase. Le plan de chaque semaine dit lesquelles faire.</Text>
+    <Stack gap={20}>
+      <Title order={1} fz={{ base: 24, sm: 32 }}>
+        Renfo
+      </Title>
       <Tabs
         value={phase}
         onChange={(value) => value && setSearchParams({ phase: value }, { preventScrollReset: true, replace: true })}
@@ -40,14 +43,12 @@ export default function Renfo() {
         </Tabs.List>
         {SEASON.strength_phases.map((entry) => (
           <Tabs.Panel key={entry.id} value={entry.id} pt="lg">
-            <Stack gap="lg">
+            <Stack gap={16}>
               {SEASON.strength_sessions.map((session) => (
                 <StrengthSessionCard
                   key={session.id}
                   id={session.id}
                   title={session.title}
-                  when={session.when}
-                  duration={session.duration}
                   warmup={session.warmup}
                   exercises={session.by_phase[entry.id] ?? []}
                   notes={variantNotes(session.id)}

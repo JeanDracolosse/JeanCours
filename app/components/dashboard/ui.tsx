@@ -55,7 +55,7 @@ export function Card({
   style,
   children,
   ...props
-}: PaperProps & { level?: AlertLevel; dashed?: boolean; children: React.ReactNode }) {
+}: PaperProps & { id?: string; level?: AlertLevel; dashed?: boolean; children: React.ReactNode }) {
   const tint = TINTS[level];
   return (
     <Paper

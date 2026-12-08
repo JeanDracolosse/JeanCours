@@ -192,13 +192,11 @@ function peak(
   return { ...finalize(id, change, level, exceptional, asleep), amount: value };
 }
 
-type PeakTarget = Pick<WeekFacts, "hours" | "elevation" | "longest" | "exceptional">;
-
 /**
  * Hours, D+ and longest run against the 4 weeks before (average, and max for the longest run).
  * @param before The 4 weeks before, or null when the history is shorter.
  */
-function peakAlerts(target: PeakTarget, before: WeekFacts[] | null, t: AlertThresholds): Alert[] {
+function peakAlerts(target: WeekFacts, before: WeekFacts[] | null, t: AlertThresholds): Alert[] {
   const averageHours = before ? mean(before.map((week) => week.hours)) : null;
   const averageElevation = before ? mean(before.map((week) => week.elevation)) : null;
   const longest = before?.map((week) => week.longest).filter((value): value is number => value !== null) ?? [];
@@ -313,27 +311,9 @@ export function weekStatus(alerts: Alert[]): WeekStatus {
   return alerts.some((alert) => alert.level === "orange") ? "vigilance" : "ok";
 }
 
-/**
- * The 4 last weeks done before next week: the week at position i if it is finished, otherwise the 4 before it.
- */
-export function announcementReference(facts: WeekFacts[], i: number): WeekFacts[] {
-  const end = facts[i].finished ? i + 1 : i;
-  return facts.slice(Math.max(0, end - 4), end);
-}
-
-// Longest planned run in hours; null when the plan doesn't say.
-export type PlannedWeek = PeakTarget;
-
-/**
- * The peak alerts the next week's plan would raise, against the 4 last weeks done.
- * @param planned Next week's planned hours, D+ and longest run.
- * @param last4 The 4 weeks before the next one, oldest first.
- * @returns Only the orange and red alerts.
- */
-export function nextWeekAnnouncement(planned: PlannedWeek, last4: WeekFacts[], t: AlertThresholds): Alert[] {
-  if (last4.length < 4) return [];
-  return peakAlerts(planned, last4, t).filter((alert) => alert.level !== "ok");
-}
+/** A copy of the alerts with the red ones first, each group in its order. */
+export const redFirst = (alerts: Alert[]) =>
+  [...alerts].sort((a, b) => Number(b.level === "red") - Number(a.level === "red"));
 
 export type AlertKind = "pct" | "weeks" | "days" | "decimal" | "delta" | "number";
 
@@ -345,19 +325,55 @@ export type AlertDef = {
   // Gauge scale; min > max reverses it so danger stays on the right.
   min: number;
   max: number;
+  // The thresholds where the gauge turns orange and red.
+  orange?: keyof AlertThresholds;
+  red?: keyof AlertThresholds;
+  // What the value is compared to, when it is compared to weeks before.
+  reference?: string;
 };
 
+const AVERAGE_4 = "vs moy. 4 sem.";
+const PEAK = { group: "Charge", kind: "pct", min: -40, max: 80, orange: "peakOrange", red: "peakRed" } as const;
+
 export const ALERT_DEFS: AlertDef[] = [
-  { id: "hours", label: "Heures", group: "Charge", kind: "pct", min: -40, max: 80 },
-  { id: "dplus", label: "D+", group: "Charge", kind: "pct", min: -40, max: 80 },
-  { id: "long", label: "Plus longue sortie", group: "Charge", kind: "pct", min: -40, max: 80 },
-  { id: "streak", label: "Progression continue", group: "Charge", kind: "weeks", min: 0, max: 5 },
-  { id: "tsb", label: "Fraîcheur (TSB)", group: "Fatigue", kind: "number", min: 10, max: -50 },
-  { id: "ramp", label: "Montée de forme", group: "Fatigue", kind: "delta", min: -4, max: 12 },
-  { id: "drop", label: "Baisse de forme", group: "Fatigue", kind: "weeks", min: 0, max: 5 },
-  { id: "light", label: "Semaine légère", group: "Semaine", kind: "weeks", min: 0, max: 8 },
-  { id: "mono", label: "Monotonie", group: "Semaine", kind: "decimal", min: 0, max: 3 },
-  { id: "rest", label: "Repos", group: "Semaine", kind: "days", min: 5, max: 0 },
+  { ...PEAK, id: "hours", label: "Heures", reference: AVERAGE_4 },
+  { ...PEAK, id: "dplus", label: "D+", reference: AVERAGE_4 },
+  { ...PEAK, id: "long", label: "Plus longue sortie", reference: "vs max 4 sem." },
+  {
+    id: "streak",
+    label: "Progression continue",
+    group: "Charge",
+    kind: "weeks",
+    min: 0,
+    max: 5,
+    red: "streakWeeks",
+    reference: AVERAGE_4,
+  },
+  {
+    id: "tsb",
+    label: "Fraîcheur (TSB)",
+    group: "Fatigue",
+    kind: "number",
+    min: 10,
+    max: -50,
+    orange: "tsbOrangeBelow",
+    red: "tsbRedBelow",
+  },
+  {
+    id: "ramp",
+    label: "Montée de forme",
+    group: "Fatigue",
+    kind: "delta",
+    min: -4,
+    max: 12,
+    orange: "ctlRampOrange",
+    red: "ctlRampRed",
+    reference: "vs sem. précédente",
+  },
+  { id: "drop", label: "Baisse de forme", group: "Fatigue", kind: "weeks", min: 0, max: 5, orange: "ctlDropWeeks" },
+  { id: "light", label: "Semaine légère", group: "Semaine", kind: "weeks", min: 0, max: 8, orange: "lightWeekMaxGap" },
+  { id: "mono", label: "Monotonie", group: "Semaine", kind: "decimal", min: 0, max: 3, orange: "monotonyOrange" },
+  { id: "rest", label: "Repos", group: "Semaine", kind: "days", min: 5, max: 0, orange: "restDaysMin" },
 ];
 
 export const ALERT_GROUPS: AlertGroup[] = ["Charge", "Fatigue", "Semaine"];
@@ -391,35 +407,16 @@ export type GaugeMark = { at: number; label: string };
  * The orange and red marks of an alert's gauge. Counts (weeks, days) change color halfway between two integers.
  */
 export function gaugeMarks(id: AlertId, t: AlertThresholds): { orange?: GaugeMark; red?: GaugeMark } {
-  const percent = (ratio: number) => formatAlertValue("pct", ratio * 100);
-  const weeks = (count: number): GaugeMark => ({ at: count - 0.5, label: formatAlertValue("weeks", count) });
-  switch (id) {
-    case "hours":
-    case "dplus":
-    case "long":
-      return {
-        orange: { at: t.peakOrange * 100, label: percent(t.peakOrange) },
-        red: { at: t.peakRed * 100, label: percent(t.peakRed) },
-      };
-    case "streak":
-      return { red: weeks(t.streakWeeks) };
-    case "tsb":
-      return {
-        orange: { at: t.tsbOrangeBelow, label: formatAlertValue("number", t.tsbOrangeBelow) },
-        red: { at: t.tsbRedBelow, label: formatAlertValue("number", t.tsbRedBelow) },
-      };
-    case "ramp":
-      return {
-        orange: { at: t.ctlRampOrange, label: formatAlertValue("delta", t.ctlRampOrange) },
-        red: { at: t.ctlRampRed, label: formatAlertValue("delta", t.ctlRampRed) },
-      };
-    case "drop":
-      return { orange: weeks(t.ctlDropWeeks) };
-    case "light":
-      return { orange: weeks(t.lightWeekMaxGap) };
-    case "mono":
-      return { orange: { at: t.monotonyOrange, label: formatAlertValue("number", t.monotonyOrange) } };
-    case "rest":
-      return { orange: { at: t.restDaysMin - 0.5, label: `< ${formatAlertValue("days", t.restDaysMin)}` } };
-  }
+  const def = alertDef(id);
+  const mark = (key: keyof AlertThresholds | undefined): GaugeMark | undefined => {
+    if (key === undefined) return undefined;
+    const threshold = t[key];
+    if (def.kind === "pct") return { at: threshold * 100, label: formatAlertValue("pct", threshold * 100) };
+    if (def.kind === "weeks") return { at: threshold - 0.5, label: formatAlertValue("weeks", threshold) };
+    // Too few rest days: under the minimum.
+    if (def.kind === "days") return { at: threshold - 0.5, label: `< ${formatAlertValue("days", threshold)}` };
+    // A whole threshold is written without « ,0 ».
+    return { at: threshold, label: formatAlertValue(def.kind, threshold).replace(/,0$/, "") };
+  };
+  return { orange: mark(def.orange), red: mark(def.red) };
 }

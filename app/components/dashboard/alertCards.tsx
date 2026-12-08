@@ -1,10 +1,22 @@
 import React from "react";
 import { Box, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { type Alert, ALERT_GROUPS, alertDef, type AlertLevel, type AlertThresholds } from "~/utils/alerts";
+import { type Alert, ALERT_GROUPS, alertDef, type AlertLevel, type AlertThresholds, redFirst } from "~/utils/alerts";
 import { Gauge } from "./gauge";
-import { Card, CardGrid, Note } from "./ui";
+import { Card, CardGrid, Note, SectionLabel } from "./ui";
 
 const note = (alert: Alert) => (alert.asleep ? "veille" : alert.masked ? "masqué" : null);
+
+/** What the alert compares the week to, after its name (« vs moy. 4 sem. »). */
+function Reference({ alert }: { alert: Alert }) {
+  const reference = alertDef(alert.id).reference;
+  return (
+    reference && (
+      <Text span ml={8} fz={12} fw={400} c="dimmed">
+        {reference}
+      </Text>
+    )
+  );
+}
 
 const CELL_BG: Record<AlertLevel, string> = {
   ok: "var(--jc-cell-ok)",
@@ -54,9 +66,7 @@ export function WeekAlerts({
   history: Record<string, AlertLevel[]>;
   thresholds: AlertThresholds;
 }) {
-  const hot = alerts
-    .filter((alert) => alert.level !== "ok")
-    .sort((a, b) => (a.level === "red" ? 0 : 1) - (b.level === "red" ? 0 : 1));
+  const hot = redFirst(alerts.filter((alert) => alert.level !== "ok"));
   const quiet = alerts.filter((alert) => alert.level === "ok");
   return (
     <Stack gap={16}>
@@ -67,6 +77,7 @@ export function WeekAlerts({
               <Stack gap={10}>
                 <Title order={3} fz={18}>
                   {alertDef(alert.id).label}
+                  <Reference alert={alert} />
                 </Title>
                 <Gauge alert={alert} thresholds={thresholds} size="lg" />
                 <Strip levels={history[alert.id] ?? []} />
@@ -81,13 +92,12 @@ export function WeekAlerts({
           return (
             list.length > 0 && (
               <Stack key={group} gap={8}>
-                <Text fz={11} fw={700} tt="uppercase" c="dimmed" style={{ letterSpacing: "0.06em" }}>
-                  {group}
-                </Text>
+                <SectionLabel>{group}</SectionLabel>
                 {list.map((alert) => (
                   <Card key={alert.id} px={16} pt={12} pb={8}>
                     <Text fz={14} fw={600}>
                       {alertDef(alert.id).label}
+                      <Reference alert={alert} />
                       {note(alert) && <Note>{note(alert)}</Note>}
                     </Text>
                     <Gauge alert={alert} thresholds={thresholds} />
@@ -100,22 +110,4 @@ export function WeekAlerts({
       </SimpleGrid>
     </Stack>
   );
-}
-
-const PLANNED_LABELS: Record<string, string> = { hours: "Heures prévues", dplus: "D+ prévu", long: "Longue prévue" };
-
-/** Next week's planned peaks above a threshold, one tinted card each. */
-export function NextWeekWarnings({ alerts, thresholds }: { alerts: Alert[]; thresholds: AlertThresholds }) {
-  return alerts.map((alert) => (
-    <Card key={alert.id} level={alert.level} px={20} py={16}>
-      <Group gap={24} wrap="wrap">
-        <Text fz={16} fw={700} miw={120}>
-          {PLANNED_LABELS[alert.id]}
-        </Text>
-        <Box style={{ flex: "1 1 360px" }}>
-          <Gauge alert={alert} thresholds={thresholds} size="md" />
-        </Box>
-      </Group>
-    </Card>
-  ));
 }

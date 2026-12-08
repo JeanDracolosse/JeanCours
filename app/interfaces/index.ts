@@ -5,8 +5,8 @@ export type MetricValue = number | null;
 
 export type DataSeriesType = Record<string, MetricValue[]>;
 
-// One value per run; startTimeLocal is always included, activityName when asked for.
-export type ActivityMetricsType = DataSeriesType & { startTimeLocal: string[]; activityName?: (string | null)[] };
+// One value per run; startTimeLocal is always included.
+export type ActivityMetricsType = DataSeriesType & { startTimeLocal: string[] };
 
 export type DateRange = { from?: string; to?: string };
 
@@ -23,14 +23,12 @@ export type StrengthExercise = {
   rest?: string | null;
   load?: string | null;
   how?: string[];
-  warning?: string | null;
   progression?: string | null;
 };
 
 export type StrengthSession = {
   id: string;
   title: string;
-  when: string;
   duration: string;
   warmup?: string;
   by_phase: Record<string, StrengthExercise[]>;
@@ -45,33 +43,19 @@ export type SeasonPlanWeek = {
   week: number;
   start: string;
   end: string;
-  phase: string;
   phase_label: string;
-  week_type: string;
-  week_type_label: string;
   run_hours: number;
   elevation_gain_m: number;
-  strength_hours: number;
   quality: { type: string | null; session: string };
-  long_run: { category: string; description: string };
-  note: string | null;
+  long_run: { description: string };
   strength: WeekStrength;
-};
-
-export type SeasonRules = {
-  rest_days_min: number;
-  weekly_cap_hours: number;
-  exceptional_weeks: number[];
-  km_alert_vs_3wk_avg: number;
-  monotony_alert: number;
 };
 
 export type SeasonPlan = {
   name: string;
   race_day: string;
-  rules: SeasonRules;
-  // lun … dim and back_to_back: what each day holds in a usual week.
-  weekly_template: Record<"lun" | "mar" | "mer" | "jeu" | "ven" | "sam" | "dim" | "back_to_back", string>;
+  // Shock weeks: only red alerts show.
+  rules: { exceptional_weeks: number[] };
   strength_phases: { id: string; label: string; weeks: [number, number] }[];
   strength_sessions: StrengthSession[];
   strength_session_variants: Record<string, { base: string; label: string; blocks?: number[]; sets?: number }>;
@@ -83,13 +67,10 @@ export type PlanWeek = {
   week: number;
   start: string;
   end: string;
-  week_type: string;
-  week_type_label: string;
   run_hours: number;
   elevation_gain_m: number;
   quality_type: string;
   quality_session: string;
-  long_category: string;
   long_description: string;
   strength: WeekStrength;
 };

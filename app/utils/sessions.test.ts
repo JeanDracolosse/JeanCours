@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLAN } from "./plan";
-import {
-  bigSessions,
-  danielsText,
-  longRunHours,
-  longText,
-  remainingElevation,
-  remainingFooting,
-  weekBlocks,
-} from "./sessions";
+import { danielsText, longRunHours, longText, remainingElevation, remainingFooting, weekBlocks } from "./sessions";
 
 const planWeek = (number: number) => PLAN[number - 1];
 
@@ -131,23 +123,5 @@ describe("weekBlocks", () => {
       ["footing: ≈ 2 h 45 · 800 D+"],
     ]);
     expect(blocks[3].dashed).toBe(true);
-  });
-});
-
-describe("bigSessions", () => {
-  it("whenBigSessions_thenListsTheNextBigOnes", () => {
-    // Given
-    const afterWeek = 14;
-
-    // When
-    const sessions = bigSessions(afterWeek);
-
-    // Then
-    expect(sessions.map((session) => [session.week, session.item.kind])).toEqual([
-      [15, "longue"],
-      [16, "daniels"],
-      [18, "longue"],
-      [19, "longue"],
-    ]);
   });
 });

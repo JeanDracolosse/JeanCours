@@ -1,7 +1,7 @@
 // The plan's sessions as the pages show them: grouped in blocks, no day attached, short texts.
 import type { PlanWeek } from "~/interfaces";
 import { formatHoursMinutes } from "./formatters";
-import { PLAN, resolveSession, SEASON } from "./plan";
+import { resolveSession, SEASON } from "./plan";
 
 export type SessionKind = "daniels" | "renfo" | "longue" | "footing";
 
@@ -22,9 +22,6 @@ const STRENGTH_SHORT: Record<string, string> = {
   B_haut: "B haut",
   mixte: "Mixte",
 };
-
-const BIG_LONG_RUNS = new Set(["back_to_back", "nuit", "defi", "marathon", "route_allure_m", "tres_longue"]);
-const BIG_HOURS = 9;
 
 const withoutParentheses = (text: string) => text.replace(/\s*\([^)]*\)/g, "");
 const withPrimes = (text: string) => text.replace(/(\d)'/g, "$1′");
@@ -115,35 +112,4 @@ export function weekBlocks(week: PlanWeek): SessionBlock[] {
     { items: [{ kind: "longue" as const, text: longText(week.long_description) }] },
     ...(footing === null ? [] : [{ items: [{ kind: "footing" as const, text: footingText }], dashed: true }]),
   ];
-}
-
-/** A big session of the plan, for « À venir ». */
-export type BigSession = { week: number; start: string; item: SessionItem };
-
-/**
- * The next big sessions of the plan: back-to-back, night run, challenge, marathon, 30 km, runs of 9 h or more, VDOT
- * tests.
- * @param afterWeek Plan week number; only later weeks are read.
- * @param count How many to return.
- */
-export function bigSessions(afterWeek: number, count = 4): BigSession[] {
-  return PLAN.filter((week) => week.week > afterWeek)
-    .flatMap((week): BigSession[] => {
-      const found: BigSession[] = [];
-      if (/^Test/i.test(week.quality_session))
-        found.push({
-          week: week.week,
-          start: week.start,
-          item: { kind: "daniels", text: danielsText(week.quality_session) },
-        });
-      const longest = Math.max(0, ...longRunHours(week.long_description));
-      if (BIG_LONG_RUNS.has(week.long_category) || longest >= BIG_HOURS)
-        found.push({
-          week: week.week,
-          start: week.start,
-          item: { kind: "longue", text: longText(week.long_description) },
-        });
-      return found;
-    })
-    .slice(0, count);
 }

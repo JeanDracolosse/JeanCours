@@ -1,4 +1,7 @@
 import type { ActivityMetricsType, DataSeriesType, DateRange, TrainingLoadDaysType } from "../interfaces";
+import { buildWeekFacts, type WeekFacts, type WeekRuns } from "./alerts";
+import { toIsoWeek } from "./isoWeek";
+import { EMPTY_DAYS } from "./weekSeries";
 
 // Calls the backend API (BACKEND_URL). Throws on any non-2xx answer, with the backend's `detail` as message.
 async function fetchApi<T>(path: string, params: URLSearchParams = new URLSearchParams()): Promise<T> {
@@ -45,7 +48,7 @@ export async function mapWithLimit<T, R>(items: T[], limit: number, call: (item:
 }
 
 // Concurrent /metricsByActivity calls of a page.
-export const RUN_CALLS_AT_ONCE = 8;
+const RUN_CALLS_AT_ONCE = 8;
 
 function rangeParams(range: DateRange = {}, metricList: string[] = []): URLSearchParams {
   const params = new URLSearchParams();
@@ -73,4 +76,32 @@ export function getMetricByActivity(year: number, week: number, metricList: stri
   params.append("year", year.toString());
   params.append("week", week.toString());
   return fetchApi("/metricsByActivity", params);
+}
+
+/**
+ * Fetches and assembles what the alerts need about every week of a span.
+ * @param span First Monday to last day; the daily load is optional (empty on failure).
+ * @param runMondays Weeks that need each run (longest run, rest days); a week whose runs fail to load only loses those.
+ * @param today YYYY-MM-DD.
+ */
+export async function getWeekFacts(
+  span: Required<DateRange>,
+  runMondays: string[],
+  today: string
+): Promise<WeekFacts[]> {
+  const [index, sums, daily, runLists] = await Promise.all([
+    getIndex(span),
+    getMetricSumByWeek(["duration", "elevationGain"], span),
+    orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
+    mapWithLimit(runMondays, RUN_CALLS_AT_ONCE, (monday) => {
+      const { year, week } = toIsoWeek(monday);
+      return orFallback(getMetricByActivity(year, week, ["duration"]), null);
+    }),
+  ]);
+  const runs: Record<string, WeekRuns> = {};
+  runMondays.forEach((monday, i) => {
+    const list = runLists[i];
+    if (list) runs[monday] = { duration: list.duration ?? [], startTimeLocal: list.startTimeLocal };
+  });
+  return buildWeekFacts(index, sums, daily, runs, today);
 }

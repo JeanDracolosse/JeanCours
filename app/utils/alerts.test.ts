@@ -3,10 +3,10 @@ import {
   type Alert,
   type AlertId,
   alertsByWeek,
-  announcementReference,
   DEFAULT_THRESHOLDS,
-  nextWeekAnnouncement,
+  gaugeMarks,
   readThresholds,
+  redFirst,
   weekAlerts,
   weekStatus,
   type WeekFacts,
@@ -161,66 +161,39 @@ describe("alertsByWeek", () => {
   });
 });
 
-describe("nextWeekAnnouncement", () => {
-  const last4 = [6, 6, 6, 6].map((hours) => week({ hours, elevation: 1500, longest: 2.5 }));
-
-  it("whenNextWeekAnnouncement_thenKeepsOnlyAlertsAboveThresholds", () => {
+describe("gaugeMarks", () => {
+  it("whenGaugeMarks_thenPlacesEachThresholdWithItsLabel", () => {
     // Given
-    const planned = { hours: 6.5, elevation: 2000, longest: 2.5, exceptional: false };
+    const ids = ["hours", "streak", "ramp", "mono", "rest"] as const;
 
     // When
-    const alerts = nextWeekAnnouncement(planned, last4, t);
+    const marks = ids.map((id) => gaugeMarks(id, t));
 
     // Then
-    expect(alerts.map((alert) => [alert.id, alert.level])).toEqual([["dplus", "orange"]]);
-    expect(alerts[0].value).toBeCloseTo(33.3, 1);
-  });
-
-  it("whenNextWeekAnnouncement_thenExceptionalWeekShowsOnlyRed", () => {
-    // Given
-    const planned = { hours: 9, elevation: 2000, longest: 2.5, exceptional: true };
-
-    // When
-    const alerts = nextWeekAnnouncement(planned, last4, t);
-
-    // Then
-    expect(alerts.map((alert) => [alert.id, alert.level])).toEqual([["hours", "red"]]);
-  });
-
-  it("whenNextWeekAnnouncement_thenNothingUnder3HoursOfAverage", () => {
-    // Given
-    const quiet = [2, 2, 2, 2].map((hours) => week({ hours, elevation: 500, longest: 1 }));
-    const planned = { hours: 6, elevation: 2000, longest: 3, exceptional: false };
-
-    // When
-    const alerts = nextWeekAnnouncement(planned, quiet, t);
-
-    // Then
-    expect(alerts).toEqual([]);
+    expect(marks).toEqual([
+      { orange: { at: 20, label: "+20 %" }, red: { at: 40, label: "+40 %" } },
+      { orange: undefined, red: { at: 2.5, label: "3 sem." } },
+      { orange: { at: 5, label: "+5" }, red: { at: 8, label: "+8" } },
+      { orange: { at: 2, label: "2" }, red: undefined },
+      { orange: { at: 1.5, label: "< 2 j" }, red: undefined },
+    ]);
   });
 });
 
-describe("announcementReference", () => {
-  it("whenAnnouncementReference_thenLeavesOutTheUnfinishedWeek", () => {
+describe("redFirst", () => {
+  it("whenRedFirst_thenPutsRedAlertsBeforeOrange", () => {
     // Given
-    const facts = [8, 8, 8, 8, 0.5].map((hours, i) => week({ hours, finished: i < 4 }));
+    const alerts = [
+      { id: "mono", level: "orange" },
+      { id: "hours", level: "red" },
+    ] as Alert[];
 
     // When
-    const reference = announcementReference(facts, 4);
+    const sorted = redFirst(alerts);
 
     // Then
-    expect(reference.map((entry) => entry.hours)).toEqual([8, 8, 8, 8]);
-  });
-
-  it("whenAnnouncementReference_thenKeepsAFinishedWeek", () => {
-    // Given
-    const facts = [7, 8, 8, 8, 9].map((hours) => week({ hours }));
-
-    // When
-    const reference = announcementReference(facts, 4);
-
-    // Then
-    expect(reference.map((entry) => entry.hours)).toEqual([8, 8, 8, 9]);
+    expect(sorted.map((alert) => alert.id)).toEqual(["hours", "mono"]);
+    expect(alerts[0].id).toBe("mono");
   });
 });
 

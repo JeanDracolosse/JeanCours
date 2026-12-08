@@ -1,39 +1,32 @@
 import React from "react";
-import { Box, Card, Divider, List, Stack, Table, Text, Title } from "@mantine/core";
+import { Box, Divider, List, Stack, Table, Text, Title } from "@mantine/core";
+import { Card } from "~/components/dashboard/ui";
 import type { StrengthExercise } from "~/interfaces";
 
 /**
- * One strength session: when, how long, warm-up and its exercises.
+ * One strength session: warm-up and its exercises.
  * @param props.id Anchor (`renfo-<id>`), so the week page can link to it.
  * @param props.notes Extra lines under the header (e.g. the session's variants).
  */
 export default function StrengthSessionCard({
   id,
   title,
-  when,
-  duration,
   warmup,
   exercises,
   notes = [],
 }: {
   id: string;
   title: string;
-  when: string;
-  duration: string;
   warmup?: string;
   exercises: StrengthExercise[];
   notes?: string[];
 }) {
   const detailed = exercises.some((exercise) => exercise.tempo || exercise.rest || exercise.load);
   return (
-    <Card withBorder radius="md" id={`renfo-${id}`}>
-      <Title order={3}>
-        {title}{" "}
-        <Text span c="dimmed" inherit fz="md" fw={400}>
-          {duration}
-        </Text>
+    <Card id={`renfo-${id}`} px={20} py={18}>
+      <Title order={3} fz={20}>
+        {title}
       </Title>
-      <Text c="dimmed">{when}</Text>
       {warmup && <Text mt="xs">{warmup}</Text>}
       {notes.map((note) => (
         <Text key={note} mt="xs" c="dimmed" fs="italic">
@@ -74,11 +67,6 @@ export default function StrengthSessionCard({
             {exercise.how && exercise.how.length > 0 && (
               <Text size="sm" c="dimmed">
                 {exercise.how.join(" · ")}
-              </Text>
-            )}
-            {exercise.warning && (
-              <Text size="sm" c="orange">
-                {exercise.warning}
               </Text>
             )}
             {exercise.progression && (
@@ -124,11 +112,6 @@ export default function StrengthSessionCard({
                             <List.Item key={line}>{line}</List.Item>
                           ))}
                         </List>
-                      )}
-                      {exercise.warning && (
-                        <Text size="sm" c="orange">
-                          {exercise.warning}
-                        </Text>
                       )}
                     </Table.Td>
                     <Table.Td>{exercise.sets}</Table.Td>

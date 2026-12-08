@@ -42,3 +42,4 @@ Speed and robustness
 ## Done
 
 - [x] Week and season redesign from the design canvas: session blocks, totals, next week, 10 load alerts with gauges, season weeks chart, upcoming big sessions, weeks in alert. Replaced the usage-interview items (day-by-day table, comparisons with S-1 and the 4-week average, État de forme)
+- [x] Removed « Semaine prochaine » (week) and « À venir » (season); alerts compared to past weeks say to what; Renfo without intro, knee and shin warnings, duration and « quand », shorter progressions, dashboard cards; `gaugeMarks` from `ALERT_DEFS`, shared `PageHeader` / `Deferred` / `redFirst` / `planLine`
