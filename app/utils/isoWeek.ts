@@ -1,8 +1,17 @@
 // ISO 8601 weeks, as used by the backend. All dates are handled in UTC.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type IsoWeek = { year: number; week: number };
+
+/**
+ * A day shifted by a number of days.
+ * @param day YYYY-MM-DD (a full ISO date is cut to its day).
+ * @returns YYYY-MM-DD.
+ */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(day.slice(0, 10)) + days * DAY_MS).toISOString().slice(0, 10);
+}
 
 function toUtcDay(date: Date | string): Date {
   if (typeof date === "string") {

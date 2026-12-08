@@ -1,23 +1,38 @@
-import {
-  type AxisLabelsFormatterCallbackFunction,
-  type AxisLabelsFormatterContextObject,
-  type DataLabelsFormatterCallbackFunction,
-  type Point,
-} from "highcharts";
+// Display formats (French). Backend dates are local times without offset: they are read and shown in UTC.
 
-export const dateFormatter: AxisLabelsFormatterCallbackFunction = function (
-  this: AxisLabelsFormatterContextObject
-): string {
-  // Backend dates are local times without offset: read them as UTC and format in UTC so they display as sent.
-  const value = this.value.toString();
-  const date = Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(value) ? value : value + "Z");
-  return new Intl.DateTimeFormat("fr-FR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-};
+// A day alone ("2026-12-07") gets a midnight time: "2026-12-07Z" is not valid ISO and some engines reject it.
+function toUtc(value: string): number {
+  if (/[zZ]|[+-]\d\d:\d\d$/.test(value)) return Date.parse(value);
+  return Date.parse(value.length === 10 ? `${value}T00:00:00Z` : `${value.slice(0, 19)}Z`);
+}
+
+// "7 déc."
+export function shortDate(value: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" }).format(toUtc(value));
+}
+
+// "lundi 7 décembre 2026"
+export function longDate(value: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "UTC" }).format(toUtc(value));
+}
+
+const DAY_DATE = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", timeZone: "UTC" });
+const SHORT_DAY_DATE = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" });
+const MONTH_DATE = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// "lundi 7"
+export const dayDate = (value: string) => DAY_DATE.format(toUtc(value));
+
+// "lun. 7"
+export const shortDayDate = (value: string) => SHORT_DAY_DATE.format(toUtc(value));
+
+// "7 décembre 2026"
+export const monthDate = (value: string) => MONTH_DATE.format(toUtc(value));
 
 // Seconds as "12h05", or "45min" under an hour.
 export function formatDuration(seconds: number): string {
@@ -26,149 +41,36 @@ export function formatDuration(seconds: number): string {
   return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
 }
 
-export const meterFormatter: AxisLabelsFormatterCallbackFunction = function (
-  this: AxisLabelsFormatterContextObject
-): string {
-  return this.value + "m";
-};
-
-export const kilometerFormatter: AxisLabelsFormatterCallbackFunction = function (
-  this: AxisLabelsFormatterContextObject
-): string {
-  return (typeof this.value === "number" ? this.value : 0) / 1000 + "km";
-};
-
-export const meterDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (!this.index) {
-    if (this.index === 0 && this.series.data[0].y) {
-      return Math.round(this.series.data[0].y) + "m";
-    }
-    return "";
-  }
-  const previousValue = this.series.data[this.index - 1].y;
-  const currentValue = this.series.data[this.index].y;
-  if (!currentValue || !previousValue) {
-    if (currentValue) {
-      return Math.round(currentValue) + "m";
-    }
-    return "";
-  }
-  return (
-    Math.round(currentValue) +
-    "m (" +
-    (currentValue - previousValue > 0 ? "+" : "") +
-    Math.round((100 * (currentValue - previousValue)) / previousValue) +
-    "%)"
-  );
-};
-
-export const kilometerDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (!this.index) {
-    if (this.index === 0 && this.series.data[0].y) {
-      return Math.round(this.series.data[0].y / 1000) + "km";
-    }
-    return "";
-  }
-  const previousValue = this.series.data[this.index - 1].y;
-  const currentValue = this.series.data[this.index].y;
-  if (!currentValue || !previousValue) {
-    if (currentValue) {
-      return Math.round(currentValue / 1000) + "km";
-    }
-    return "";
-  }
-  return (
-    Math.round(currentValue / 1000) +
-    "km (" +
-    (currentValue - previousValue > 0 ? "+" : "") +
-    Math.round((100 * (currentValue - previousValue)) / previousValue) +
-    "%)"
-  );
-};
-
-export const percentDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(100 * (this.series.data[this.index].y || 0)) / 100)?.toString() + "%";
-  }
-  return "";
-};
-
-export const caloriesDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(100 * (this.series.data[this.index].y || 0)) / 100)?.toString() + "kCal";
-  }
-  return "";
-};
-
-export const centimeterDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(100 * (this.series.data[this.index].y || 0)) / 100)?.toString() + "cm";
-  }
-  return "";
-};
-
-export const milliSecondDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(100 * (this.series.data[this.index].y || 0)) / 100)?.toString() + "ms";
-  }
-  return "";
-};
-
-export const defaultDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(100 * (this.series.data[this.index].y || 0)) / 100)?.toString() || "";
-  }
-  return "";
-};
-
-// Labels a point with its rounded value and a unit, or nothing for empty points.
-function unitDataLabelFormatter(format: (y: number) => string): DataLabelsFormatterCallbackFunction {
-  return function (this: Point): string {
-    const y = this.index !== undefined ? this.series.data[this.index].y : undefined;
-    return y ? format(y) : "";
-  };
+// Hours as "6h", "2h30" or "45min".
+export function formatHours(hours: number): string {
+  if (hours > 0 && hours < 1) return formatDuration(hours * 3600);
+  const minutes = Math.round(hours * 60);
+  return minutes % 60 === 0 ? `${minutes / 60}h` : formatDuration(minutes * 60);
 }
 
-// Speed in m/s, shown as a pace in min/km.
-export const paceDataLabelFormatter = unitDataLabelFormatter((metersPerSecond) => {
-  const secondsPerKm = Math.round(1000 / metersPerSecond);
-  return `${Math.floor(secondsPerKm / 60)}:${String(secondsPerKm % 60).padStart(2, "0")}/km`;
-});
+// One decimal at most, French separator: 2.345 → "2,3".
+export function formatNumber(value: number): string {
+  return value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+}
 
-export const bpmDataLabelFormatter = unitDataLabelFormatter((bpm) => `${Math.round(bpm)}bpm`);
+// A ratio as a signed percentage: 0.12 → "+12 %".
+export function formatSignedPercent(ratio: number): string {
+  const percent = Math.round(ratio * 100);
+  return `${percent > 0 ? "+" : ""}${percent} %`;
+}
 
-export const wattDataLabelFormatter = unitDataLabelFormatter((watts) => `${Math.round(watts)}W`);
+// A number with a sign and one decimal: 2.345 → "+2,3".
+export function formatSigned(value: number): string {
+  return `${value > 0 ? "+" : ""}${formatNumber(value)}`;
+}
 
-export const celsiusDataLabelFormatter = unitDataLabelFormatter((celsius) => `${Math.round(celsius)}°C`);
+export const formatInteger = (value: number) => String(Math.round(value));
+export const formatKm = (km: number) => `${formatNumber(km)} km`;
+export const formatMeters = (meters: number) => `${Math.round(meters)} m`;
+export const formatBpm = (bpm: number) => `${Math.round(bpm)} bpm`;
 
-export const integerDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return Math.round(this.series.data[this.index].y || 0).toString();
-  }
-  return "";
-};
-
-export const fiveDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(this.series.data[this.index].y || 0) / 25)?.toString() || "";
-  }
-  return "";
-};
-
-export const tenDataLabelFormatter: DataLabelsFormatterCallbackFunction = function (this: Point): string {
-  if (this.index !== undefined && this.series.data[this.index].y !== undefined) {
-    return (Math.round(10 * (this.series.data[this.index].y || 0)) / 100)?.toString() || "";
-  }
-  return "";
-};
-
-export function getSerieFormatterByType(serieType?: string): DataLabelsFormatterCallbackFunction {
-  switch (serieType) {
-    case "km":
-      return kilometerDataLabelFormatter;
-    case "m":
-      return meterDataLabelFormatter;
-    default:
-      return defaultDataLabelFormatter;
-  }
+// Minutes per km, from a pace already in min/km: 5.5 → "5:30/km".
+export function formatPace(minutesPerKm: number): string {
+  const seconds = Math.round(minutesPerKm * 60);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}/km`;
 }

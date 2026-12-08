@@ -1,0 +1,2007 @@
+{
+  "name": "Saison 2027 · 100 miles fantôme",
+  "race_day": "2027-07-16",
+  "rules": {
+    "rest_days_min": 2,
+    "weekly_cap_hours": 10,
+    "exceptional_weeks": [
+      23,
+      25,
+      28
+    ],
+    "km_alert_vs_3wk_avg": 0.15,
+    "monotony_alert": 2
+  },
+  "weekly_template": {
+    "lun": "Repos",
+    "mar": "Daniels + séance A",
+    "mer": "Footing midi",
+    "jeu": "Séance B ou footing midi",
+    "ven": "Footing midi ou repos",
+    "sam": "Repos (séance B possible)",
+    "dim": "Longue",
+    "back_to_back": "Longue sam + dim, repos ven + lun"
+  },
+  "strength_phases": [
+    {
+      "id": "dec-jan",
+      "label": "Décembre → janvier",
+      "weeks": [
+        1,
+        9
+      ]
+    },
+    {
+      "id": "fev-avr",
+      "label": "Février → avril",
+      "weeks": [
+        10,
+        21
+      ]
+    },
+    {
+      "id": "mai-juin",
+      "label": "Mai → juin",
+      "weeks": [
+        22,
+        32
+      ]
+    }
+  ],
+  "strength_sessions": [
+    {
+      "id": "A",
+      "title": "Séance A · Force",
+      "when": "Le soir de la séance Daniels · 5 jours avant la longue du dimanche",
+      "duration": "≈ 50 min",
+      "warmup": "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent.",
+      "by_phase": {
+        "dec-jan": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Fente sur place (split squat)",
+            "sets": "3×8/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 10-18 kg",
+            "how": [
+              "Grand pas, genou arrière qui descend vers le sol",
+              "Buste droit, genou avant dans l'axe du pied"
+            ],
+            "warning": null,
+            "progression": "Total 20-25 % du poids du corps (2 × 8-10 kg) → 40-50 % (2 × 16-20 kg)"
+          },
+          {
+            "block": 1,
+            "superset_with_previous": true,
+            "name": "Step-down lent",
+            "sets": "3×8",
+            "tempo": "Descente 3 s",
+            "rest": "pendant le repos",
+            "load": "Sans charge",
+            "how": [
+              "Debout sur une marche de 20-30 cm",
+              "Effleure le sol avec le talon opposé"
+            ],
+            "warning": "Rotule ≤ 3/10, sinon marche plus basse",
+            "progression": "Sans charge → 2 × 5 kg → 2 × 10 kg, marche plus haute"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Soulevé de terre roumain",
+            "sets": "3×10",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Genoux légèrement fléchis et fixes",
+              "Hanches vers l'arrière, dos neutre"
+            ],
+            "warning": null,
+            "progression": "35-40 % (2 × 15 kg) → 55 % (2 × 22 kg), puis passe à une jambe"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": true,
+            "name": "Releveurs du pied",
+            "sets": "3×15",
+            "tempo": "Retour 2 s",
+            "rest": "pendant le repos",
+            "load": "Élastique",
+            "how": [
+              "Assis, élastique autour du dessus du pied"
+            ],
+            "warning": "Anti-périostite",
+            "progression": null
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Pont fessier",
+            "sets": "3×12",
+            "tempo": "Pause 2 s en haut",
+            "rest": "60 s",
+            "load": "1 haltère de 15-30 kg sur les hanches",
+            "how": [
+              "Sur le dos, pieds à plat, monte les hanches"
+            ],
+            "warning": null,
+            "progression": "20 % (15 kg) → 37 % (30 kg), puis sur une jambe"
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Mollets sur une jambe",
+            "sets": "3×12",
+            "tempo": "Monte 2 s, descends 3 s",
+            "rest": "60 s",
+            "load": "1 haltère de 10-20 kg",
+            "how": [
+              "Sur une marche, talon sous le niveau en bas"
+            ],
+            "warning": null,
+            "progression": "Poids du corps + 10 kg → + 25 kg"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Pompes",
+            "sets": "3×max -2",
+            "tempo": "Descente 2 s",
+            "rest": "60 s",
+            "load": "Poids du corps",
+            "how": [
+              "Corps gainé, poitrine à un poing du sol"
+            ],
+            "warning": null,
+            "progression": "3×max → descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": true,
+            "name": "Rowing inversé aux barres",
+            "sets": "3×8-10",
+            "tempo": "Pause 1 s en haut",
+            "rest": "60 s",
+            "load": "Poids du corps, pieds au sol",
+            "how": [
+              "Allongé sous les barres, une main sur chaque barre",
+              "Corps gainé, tire la poitrine vers les barres"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          }
+        ],
+        "fev-avr": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Sauts pogo + squat jumps",
+            "sets": "2×20 pogo · 3×5 squat jumps",
+            "tempo": "Explosif",
+            "rest": "60 s",
+            "load": "Poids du corps, sol souple",
+            "how": [
+              "Pogo : petits rebonds chevilles raides",
+              "Squat jump : demi-squat puis saut vertical, réception souple"
+            ],
+            "warning": "Seulement si tibias à 0/10",
+            "progression": null
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Squat bulgare (pied arrière surélevé)",
+            "sets": "4×6/jambe",
+            "tempo": "Descente 3 s, pause 1 s",
+            "rest": "2 min",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Pied arrière sur le banc",
+              "Au-delà de ~22 kg par main, c'est le tempo lent qui fait la difficulté"
+            ],
+            "warning": null,
+            "progression": "25 % (2 × 10 kg) → 50-55 % (2 × 20-22 kg), puis tempo plus lent"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": true,
+            "name": "Step-down lent",
+            "sets": "3×8",
+            "tempo": "Descente 3 s",
+            "rest": "pendant le repos",
+            "load": "2 × 5-10 kg",
+            "how": [
+              "Effleure le sol avec le talon opposé"
+            ],
+            "warning": "Rotule ≤ 3/10",
+            "progression": "Sans charge → 2 × 5 kg → 2 × 10 kg, marche plus haute"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Soulevé de terre sur une jambe",
+            "sets": "3×8/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Jambe d'appui légèrement fléchie, l'autre part en arrière",
+              "Bassin de face, dos plat"
+            ],
+            "warning": null,
+            "progression": "25 % (2 × 10 kg) → 50 % (2 × 20 kg)"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": true,
+            "name": "Releveurs du pied",
+            "sets": "3×20",
+            "tempo": "Retour 2 s",
+            "rest": "pendant le repos",
+            "load": "Élastique",
+            "how": [
+              "Ramène la pointe vers toi"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Step-up sur le banc",
+            "sets": "3×6/jambe",
+            "tempo": "Contrôlé",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Toute la plante sur le banc",
+              "Monte sans pousser avec la jambe au sol"
+            ],
+            "warning": null,
+            "progression": "20 % (2 × 8 kg) → 45 % (2 × 18 kg)"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Mollets sur une jambe",
+            "sets": "3×10 + pause 2 s en haut",
+            "tempo": "Monte 2 s, descends 3 s",
+            "rest": "60 s",
+            "load": "1 haltère de 15-25 kg",
+            "how": [
+              "Pause en haut, puis ajoute des disques"
+            ],
+            "warning": null,
+            "progression": "Poids du corps + 10 kg → + 25 kg"
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Dips aux barres",
+            "sets": "3×6-10",
+            "tempo": "Descente 2 s",
+            "rest": "90 s",
+            "load": "Poids du corps",
+            "how": [
+              "Buste légèrement penché, descends jusqu'à 90° aux coudes"
+            ],
+            "warning": "Arrête si l'avant de l'épaule tire",
+            "progression": "Pieds aidés → poids du corps → 3×10 → sac lesté 5 kg"
+          },
+          {
+            "block": 6,
+            "superset_with_previous": true,
+            "name": "Rowing inversé aux barres",
+            "sets": "3×8-10",
+            "tempo": "Pause 1 s en haut",
+            "rest": "60 s",
+            "load": "Pieds sur le banc",
+            "how": [
+              "Corps gainé, tire la poitrine vers les barres"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          }
+        ],
+        "mai-juin": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Squat sauté",
+            "sets": "3×5",
+            "tempo": "Explosif",
+            "rest": "90 s",
+            "load": "Poids du corps",
+            "how": [
+              "Quart de squat, saute le plus haut possible",
+              "Réception souple et silencieuse, genoux dans l'axe, stabilise 1 s"
+            ],
+            "warning": "Genou qui tire : remplace par des pogos (petits sauts sur les chevilles)",
+            "progression": null
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Squat sur une jambe vers le banc",
+            "sets": "3×6/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "2 min",
+            "load": "Sans charge, puis 1 haltère de 10-20 kg tenu devant",
+            "how": [
+              "Assieds-toi sur le banc sur une jambe et relève-toi",
+              "Genou dans l'axe, l'autre jambe tendue devant"
+            ],
+            "warning": "Le meilleur exercice selon ton livre",
+            "progression": "Poids du corps → +12-25 % (1 haltère de 10-20 kg tenu devant)"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Fente arrière",
+            "sets": "3×6/jambe",
+            "tempo": "Descente 2 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Grand pas en arrière, genou arrière vers le sol",
+              "Pousse dans le talon avant pour revenir"
+            ],
+            "warning": null,
+            "progression": "35 % (2 × 14 kg) → 50 % (2 × 20 kg)"
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Mollets sur une jambe",
+            "sets": "3×10",
+            "tempo": "Monte 2 s, descends 3 s",
+            "rest": "60 s",
+            "load": "1 haltère de 15-25 kg",
+            "how": [
+              "Entretien"
+            ],
+            "warning": null,
+            "progression": "Poids du corps + 10 kg → + 25 kg"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Dips aux barres",
+            "sets": "3×8-10",
+            "tempo": "Descente 2 s",
+            "rest": "90 s",
+            "load": "Poids du corps",
+            "how": [
+              "Entretien"
+            ],
+            "warning": null,
+            "progression": "Pieds aidés → poids du corps → 3×10 → sac lesté 5 kg"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": true,
+            "name": "Rowing inversé aux barres",
+            "sets": "3×10",
+            "tempo": "Pause 1 s en haut",
+            "rest": "60 s",
+            "load": "Pieds sur le banc",
+            "how": [
+              "Entretien"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "title": "Séance B · Volume & stabilité",
+      "when": "Jeudi ou quand ça t'arrange · jambes légères",
+      "duration": "≈ 45 min",
+      "warmup": "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite.",
+      "by_phase": {
+        "dec-jan": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Développé couché haltères",
+            "sets": "3×10-12",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Omoplates serrées, coudes à 45°",
+              "Monte les répétitions puis ralentis la descente avant d'ajouter des disques"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12 répétitions, puis +1-2 kg par haltère"
+          },
+          {
+            "block": 1,
+            "superset_with_previous": true,
+            "name": "Rowing un bras",
+            "sets": "3×12",
+            "tempo": "Pause 1 s en haut",
+            "rest": "enchaîné",
+            "load": "16-24 kg",
+            "how": [
+              "Main et genou sur le banc, tire le coude vers la hanche"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +2 kg"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Développé militaire",
+            "sets": "3×10",
+            "tempo": "Contrôlé",
+            "rest": "90 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Assis ou debout, abdos serrés, sans cambrer"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": true,
+            "name": "Face pull élastique",
+            "sets": "3×15",
+            "tempo": "Pause 1 s",
+            "rest": "enchaîné",
+            "load": "Élastique accroché en hauteur",
+            "how": [
+              "Tire vers le front, coudes hauts"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Curl haltères",
+            "sets": "3×10",
+            "tempo": "Descente 2 s",
+            "rest": "60 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Coudes collés au corps"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": true,
+            "name": "Pompes profondes (barres couchées)",
+            "sets": "3×max -2",
+            "tempo": "Descente 3 s",
+            "rest": "enchaîné",
+            "load": "Poids du corps",
+            "how": [
+              "Mains sur les barres posées au sol, poitrine sous le niveau des mains"
+            ],
+            "warning": null,
+            "progression": "Descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Squat sur une jambe vers le banc",
+            "sets": "3×6/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "60 s",
+            "load": "Poids du corps",
+            "how": [
+              "Version légère de la séance A"
+            ],
+            "warning": "À sauter si la longue du lendemain dépasse 3 h",
+            "progression": "Poids du corps → +12-25 % (1 haltère de 10-20 kg tenu devant)"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "3×30-45 s/pied",
+            "tempo": "Statique",
+            "rest": "enchaîné",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple, bassin de niveau",
+              "Fév-avril : yeux fermés"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Planche Copenhague",
+            "sets": "3×15-25 s/côté",
+            "tempo": "Statique",
+            "rest": "45 s",
+            "load": "Poids du corps",
+            "how": [
+              "Genou du dessus sur le banc, hanches alignées"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 7,
+            "superset_with_previous": false,
+            "name": "Mollets genoux fléchis",
+            "sets": "3×15",
+            "tempo": "Monte 2 s, descends 2 s",
+            "rest": "45 s",
+            "load": "2 × 15-22 kg posés sur les genoux",
+            "how": [
+              "Assis, pointes sur un livre épais"
+            ],
+            "warning": "Soléaire : tibias et tendon d'Achille",
+            "progression": "2 × 15 kg → 2 × 22 kg"
+          }
+        ],
+        "fev-avr": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Développé couché haltères",
+            "sets": "3×10-12",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Omoplates serrées, coudes à 45°",
+              "Monte les répétitions puis ralentis la descente avant d'ajouter des disques"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12 répétitions, puis +1-2 kg par haltère"
+          },
+          {
+            "block": 1,
+            "superset_with_previous": true,
+            "name": "Rowing un bras",
+            "sets": "3×12",
+            "tempo": "Pause 1 s en haut",
+            "rest": "enchaîné",
+            "load": "16-24 kg",
+            "how": [
+              "Main et genou sur le banc, tire le coude vers la hanche"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +2 kg"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Développé militaire",
+            "sets": "3×10",
+            "tempo": "Contrôlé",
+            "rest": "90 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Assis ou debout, abdos serrés, sans cambrer"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": true,
+            "name": "Face pull élastique",
+            "sets": "3×15",
+            "tempo": "Pause 1 s",
+            "rest": "enchaîné",
+            "load": "Élastique accroché en hauteur",
+            "how": [
+              "Tire vers le front, coudes hauts"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Curl haltères",
+            "sets": "3×10",
+            "tempo": "Descente 2 s",
+            "rest": "60 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Coudes collés au corps"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": true,
+            "name": "Pompes profondes (barres couchées)",
+            "sets": "3×max -2",
+            "tempo": "Descente 3 s",
+            "rest": "enchaîné",
+            "load": "Poids du corps",
+            "how": [
+              "Mains sur les barres posées au sol, poitrine sous le niveau des mains"
+            ],
+            "warning": null,
+            "progression": "Descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Squat sur une jambe vers le banc",
+            "sets": "3×6/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "60 s",
+            "load": "Poids du corps",
+            "how": [
+              "Version légère de la séance A"
+            ],
+            "warning": "À sauter si la longue du lendemain dépasse 3 h",
+            "progression": "Poids du corps → +12-25 % (1 haltère de 10-20 kg tenu devant)"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "3×30-45 s/pied",
+            "tempo": "Statique",
+            "rest": "enchaîné",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple, bassin de niveau",
+              "Fév-avril : yeux fermés"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Planche Copenhague",
+            "sets": "3×15-25 s/côté",
+            "tempo": "Statique",
+            "rest": "45 s",
+            "load": "Poids du corps",
+            "how": [
+              "Genou du dessus sur le banc, hanches alignées"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 7,
+            "superset_with_previous": false,
+            "name": "Mollets genoux fléchis",
+            "sets": "3×15",
+            "tempo": "Monte 2 s, descends 2 s",
+            "rest": "45 s",
+            "load": "2 × 15-22 kg posés sur les genoux",
+            "how": [
+              "Assis, pointes sur un livre épais"
+            ],
+            "warning": "Soléaire : tibias et tendon d'Achille",
+            "progression": "2 × 15 kg → 2 × 22 kg"
+          }
+        ],
+        "mai-juin": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Développé couché haltères",
+            "sets": "3×10-12",
+            "tempo": "Descente 3 s",
+            "rest": "90 s",
+            "load": "2 × 15-22 kg",
+            "how": [
+              "Omoplates serrées, coudes à 45°",
+              "Monte les répétitions puis ralentis la descente avant d'ajouter des disques"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12 répétitions, puis +1-2 kg par haltère"
+          },
+          {
+            "block": 1,
+            "superset_with_previous": true,
+            "name": "Rowing un bras",
+            "sets": "3×12",
+            "tempo": "Pause 1 s en haut",
+            "rest": "enchaîné",
+            "load": "16-24 kg",
+            "how": [
+              "Main et genou sur le banc, tire le coude vers la hanche"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +2 kg"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Développé militaire",
+            "sets": "3×10",
+            "tempo": "Contrôlé",
+            "rest": "90 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Assis ou debout, abdos serrés, sans cambrer"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 2,
+            "superset_with_previous": true,
+            "name": "Face pull élastique",
+            "sets": "3×15",
+            "tempo": "Pause 1 s",
+            "rest": "enchaîné",
+            "load": "Élastique accroché en hauteur",
+            "how": [
+              "Tire vers le front, coudes hauts"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Curl haltères",
+            "sets": "3×10",
+            "tempo": "Descente 2 s",
+            "rest": "60 s",
+            "load": "2 × 8-12 kg",
+            "how": [
+              "Coudes collés au corps"
+            ],
+            "warning": null,
+            "progression": "Double progression 8-12, puis +1 kg par haltère"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": true,
+            "name": "Pompes profondes (barres couchées)",
+            "sets": "3×max -2",
+            "tempo": "Descente 3 s",
+            "rest": "enchaîné",
+            "load": "Poids du corps",
+            "how": [
+              "Mains sur les barres posées au sol, poitrine sous le niveau des mains"
+            ],
+            "warning": null,
+            "progression": "Descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Squat sur une jambe vers le banc",
+            "sets": "3×6/jambe",
+            "tempo": "Descente 3 s",
+            "rest": "60 s",
+            "load": "Poids du corps",
+            "how": [
+              "Version légère de la séance A"
+            ],
+            "warning": "À sauter si la longue du lendemain dépasse 3 h",
+            "progression": "Poids du corps → +12-25 % (1 haltère de 10-20 kg tenu devant)"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "3×30-45 s/pied",
+            "tempo": "Statique",
+            "rest": "enchaîné",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple, bassin de niveau",
+              "Fév-avril : yeux fermés"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Planche Copenhague",
+            "sets": "3×15-25 s/côté",
+            "tempo": "Statique",
+            "rest": "45 s",
+            "load": "Poids du corps",
+            "how": [
+              "Genou du dessus sur le banc, hanches alignées"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 7,
+            "superset_with_previous": false,
+            "name": "Mollets genoux fléchis",
+            "sets": "3×15",
+            "tempo": "Monte 2 s, descends 2 s",
+            "rest": "45 s",
+            "load": "2 × 15-22 kg posés sur les genoux",
+            "how": [
+              "Assis, pointes sur un livre épais"
+            ],
+            "warning": "Soléaire : tibias et tendon d'Achille",
+            "progression": "2 × 15 kg → 2 × 22 kg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixte",
+      "title": "Mixte léger",
+      "when": "Semaine légère · une seule séance",
+      "duration": "≈ 30 min",
+      "warmup": "2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.",
+      "by_phase": {
+        "dec-jan": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Fente sur place",
+            "sets": "2×8/jambe",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "2 × 8-10 kg",
+            "how": [
+              "Amplitude confortable"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Step-down lent",
+            "sets": "2×8",
+            "tempo": "Descente 3 s",
+            "rest": "1 min",
+            "load": "Sans charge",
+            "how": [
+              "Genou dans l'axe"
+            ],
+            "warning": null,
+            "progression": "Sans charge → 2 × 5 kg → 2 × 10 kg, marche plus haute"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Releveurs du pied",
+            "sets": "2×15",
+            "tempo": "Retour 2 s",
+            "rest": "1 min",
+            "load": "Élastique",
+            "how": [
+              "Tibias"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Pompes",
+            "sets": "2×10",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Poids du corps",
+            "how": [
+              "Corps gainé"
+            ],
+            "warning": null,
+            "progression": "3×max → descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Rowing inversé aux barres",
+            "sets": "2×8",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Pieds au sol",
+            "how": [
+              "Sans forcer"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "2×30 s/pied",
+            "tempo": "Statique",
+            "rest": "1 min",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple"
+            ],
+            "warning": null,
+            "progression": null
+          }
+        ],
+        "fev-avr": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Fente sur place",
+            "sets": "2×8/jambe",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "2 × 8-10 kg",
+            "how": [
+              "Amplitude confortable"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Step-down lent",
+            "sets": "2×8",
+            "tempo": "Descente 3 s",
+            "rest": "1 min",
+            "load": "Sans charge",
+            "how": [
+              "Genou dans l'axe"
+            ],
+            "warning": null,
+            "progression": "Sans charge → 2 × 5 kg → 2 × 10 kg, marche plus haute"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Releveurs du pied",
+            "sets": "2×15",
+            "tempo": "Retour 2 s",
+            "rest": "1 min",
+            "load": "Élastique",
+            "how": [
+              "Tibias"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Pompes",
+            "sets": "2×10",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Poids du corps",
+            "how": [
+              "Corps gainé"
+            ],
+            "warning": null,
+            "progression": "3×max → descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Rowing inversé aux barres",
+            "sets": "2×8",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Pieds au sol",
+            "how": [
+              "Sans forcer"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "2×30 s/pied",
+            "tempo": "Statique",
+            "rest": "1 min",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple"
+            ],
+            "warning": null,
+            "progression": null
+          }
+        ],
+        "mai-juin": [
+          {
+            "block": 1,
+            "superset_with_previous": false,
+            "name": "Fente sur place",
+            "sets": "2×8/jambe",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "2 × 8-10 kg",
+            "how": [
+              "Amplitude confortable"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 2,
+            "superset_with_previous": false,
+            "name": "Step-down lent",
+            "sets": "2×8",
+            "tempo": "Descente 3 s",
+            "rest": "1 min",
+            "load": "Sans charge",
+            "how": [
+              "Genou dans l'axe"
+            ],
+            "warning": null,
+            "progression": "Sans charge → 2 × 5 kg → 2 × 10 kg, marche plus haute"
+          },
+          {
+            "block": 3,
+            "superset_with_previous": false,
+            "name": "Releveurs du pied",
+            "sets": "2×15",
+            "tempo": "Retour 2 s",
+            "rest": "1 min",
+            "load": "Élastique",
+            "how": [
+              "Tibias"
+            ],
+            "warning": null,
+            "progression": null
+          },
+          {
+            "block": 4,
+            "superset_with_previous": false,
+            "name": "Pompes",
+            "sets": "2×10",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Poids du corps",
+            "how": [
+              "Corps gainé"
+            ],
+            "warning": null,
+            "progression": "3×max → descente 3 s → pieds surélevés"
+          },
+          {
+            "block": 5,
+            "superset_with_previous": false,
+            "name": "Rowing inversé aux barres",
+            "sets": "2×8",
+            "tempo": "Contrôlé",
+            "rest": "1 min",
+            "load": "Pieds au sol",
+            "how": [
+              "Sans forcer"
+            ],
+            "warning": null,
+            "progression": "Pieds au sol → pieds sur le banc → pause 2 s en haut"
+          },
+          {
+            "block": 6,
+            "superset_with_previous": false,
+            "name": "Équilibre sur la demi-sphère",
+            "sets": "2×30 s/pied",
+            "tempo": "Statique",
+            "rest": "1 min",
+            "load": "Pieds nus",
+            "how": [
+              "Genou souple"
+            ],
+            "warning": null,
+            "progression": null
+          }
+        ]
+      }
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 6,
+      "elevation_gain_m": 1500,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 8×200 m récup 200 m trot"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "2h15 · 700 D+"
+      },
+      "note": "Consolidation : même volume que maintenant · Plafond facile ≈ 145 bpm (150 en montée)",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 2,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 6.5,
+      "elevation_gain_m": 1600,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 4×800 m récup 2'"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "2h30 · 800 D+ · 40 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 3,
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7,
+      "elevation_gain_m": 1700,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "T",
+        "session": "T · 3×1,6 km récup 1'"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "2h45 · 900 D+ · 40 g/h"
+      },
+      "note": "Semaine de Noël",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 4,
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 5,
+      "elevation_gain_m": 1000,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "1h45 · 500 D+"
+      },
+      "note": "Nouvel An · semaine de repos · Bilan de bloc : tibias/genoux",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 5,
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 6.5,
+      "elevation_gain_m": 1700,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 6×400 m récup 400 m trot"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "2h45 · 1000 D+ · 40 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 6,
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7,
+      "elevation_gain_m": 1800,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 5×800 m récup 2'"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "3h · 1100 D+ · 40 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 7,
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7.5,
+      "elevation_gain_m": 1900,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "T",
+        "session": "T · 2×3 km récup 2'"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 2h15 + 1h15 · 40 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 8,
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "phase": "base",
+      "phase_label": "Base (Daniels I/II)",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 5,
+      "elevation_gain_m": 1100,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Test 5 km en fin de semaine (option), sinon footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h · 600 D+"
+      },
+      "note": "Test VDOT facultatif · Bilan de bloc : dérive cardiaque + tibias/genoux",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 9,
+      "start": "2027-02-01",
+      "end": "2027-02-07",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7,
+      "elevation_gain_m": 1900,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 7×400 m récup 400 m trot"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "3h15 · 1200 D+ · descente ciblée 10' · 50 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "dec-jan",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 10,
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7.5,
+      "elevation_gain_m": 2000,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 5×1000 m récup 3'"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 2h30 + 1h30 · 50 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 11,
+      "start": "2027-02-15",
+      "end": "2027-02-21",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 2200,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "T",
+        "session": "T · 4×1,6 km récup 1'"
+      },
+      "long_run": {
+        "category": "defi",
+        "description": "Défi 10 km toutes les 6 h (remplace la longue)"
+      },
+      "note": "Défi : 10 km toutes les 6 h sur 24 h, tout en facile",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 12,
+      "start": "2027-02-22",
+      "end": "2027-02-28",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 5.5,
+      "elevation_gain_m": 1300,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h30 · 800 D+"
+      },
+      "note": "Bilan de bloc : tibias/genoux",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 13,
+      "start": "2027-03-01",
+      "end": "2027-03-07",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7.5,
+      "elevation_gain_m": 2200,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 10×300 m récup 300 m trot"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 2h45 + 1h30 · 60 g/h"
+      },
+      "note": "Début de la marche rapide avec bâtons dans les longues",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 14,
+      "start": "2027-03-08",
+      "end": "2027-03-14",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 2400,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 4×1200 m récup 3'"
+      },
+      "long_run": {
+        "category": "nuit",
+        "description": "4h de nuit · 1600 D+ · descente ciblée 15' · 60 g/h"
+      },
+      "note": "Sortie de nuit",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 15,
+      "start": "2027-03-15",
+      "end": "2027-03-21",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 2500,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "T",
+        "session": "T · 3×2 km récup 2'"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 3h + 1h30 · 60 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 16,
+      "start": "2027-03-22",
+      "end": "2027-03-28",
+      "phase": "vma",
+      "phase_label": "VMA (Daniels III)",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 5.5,
+      "elevation_gain_m": 1400,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Test 10 km route en fin de semaine, sinon footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h30 · 900 D+"
+      },
+      "note": "Test VDOT → mettre à jour les allures · Bilan de bloc : dérive cardiaque",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 17,
+      "start": "2027-03-29",
+      "end": "2027-04-04",
+      "phase": "rythme",
+      "phase_label": "Rythme + marathon (Daniels IV)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7.5,
+      "elevation_gain_m": 1600,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 8×400 m récup 400 m trot"
+      },
+      "long_run": {
+        "category": "longue",
+        "description": "2h45 trail · 1000 D+ · fin à allure M · 70 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 18,
+      "start": "2027-04-05",
+      "end": "2027-04-11",
+      "phase": "rythme",
+      "phase_label": "Rythme + marathon (Daniels IV)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 7.5,
+      "elevation_gain_m": 1600,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 5×1000 m récup 3'"
+      },
+      "long_run": {
+        "category": "route_allure_m",
+        "description": "30 km route dont 10 km M · 70 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 19,
+      "start": "2027-04-12",
+      "end": "2027-04-18",
+      "phase": "rythme",
+      "phase_label": "Rythme + marathon (Daniels IV)",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 2000,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "T",
+        "session": "T + M · 2×2 km T + 10 km M"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 3h trail (descente ciblée 20') + 1h30 · 70 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 20,
+      "start": "2027-04-19",
+      "end": "2027-04-25",
+      "phase": "rythme",
+      "phase_label": "Rythme + marathon (Daniels IV)",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 6,
+      "elevation_gain_m": 1000,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné) · marathon en fin de semaine"
+      },
+      "long_run": {
+        "category": "marathon",
+        "description": "Marathon route en accompagnant un pote, allure M + 1 à 2 min (≈ 5:15-6:15/km) · sortie longue facile · 70 g/h"
+      },
+      "note": "Marathon = longue facile sur route, pas un chrono",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 21,
+      "start": "2027-04-26",
+      "end": "2027-05-02",
+      "phase": "rythme",
+      "phase_label": "Rythme + marathon (Daniels IV)",
+      "week_type": "recup",
+      "week_type_label": "Récup",
+      "run_hours": 4,
+      "elevation_gain_m": 800,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h trail facile si les jambes vont bien"
+      },
+      "note": "Récup marathon : pas de qualité",
+      "strength": {
+        "phase": "fev-avr",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 22,
+      "start": "2027-05-03",
+      "end": "2027-05-09",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 2600,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "I",
+        "session": "I · 4×1000 m récup 3'"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 3h30 (en partie de nuit) + 2h · Vercors · 70 g/h"
+      },
+      "note": "Deuxième sortie de nuit",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 23,
+      "start": "2027-05-10",
+      "end": "2027-05-16",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "exceptionnelle",
+      "week_type_label": "Charge (choc)",
+      "run_hours": 10,
+      "elevation_gain_m": 3500,
+      "strength_hours": 0.75,
+      "quality": {
+        "type": "R",
+        "session": "R léger · 8×200 m récup 200 m trot"
+      },
+      "long_run": {
+        "category": "tres_longue",
+        "description": "9h · 3000 D+ · Belledonne · descente ciblée 30' · 70 g/h"
+      },
+      "note": "Première très longue sortie · semaine à 12 h",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "B_haut"
+        ]
+      }
+    },
+    {
+      "week": 24,
+      "start": "2027-05-17",
+      "end": "2027-05-23",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 6,
+      "elevation_gain_m": 1800,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "3h · 1200 D+"
+      },
+      "note": "Bilan de bloc : dérive cardiaque + tibias/genoux",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 25,
+      "start": "2027-05-24",
+      "end": "2027-05-30",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "exceptionnelle",
+      "week_type_label": "Charge (choc)",
+      "run_hours": 12,
+      "elevation_gain_m": 5000,
+      "strength_hours": 0.75,
+      "quality": {
+        "type": "T",
+        "session": "T en côte · 2×10' au seuil avec bâtons"
+      },
+      "long_run": {
+        "category": "back_to_back",
+        "description": "Back-to-back 8h + 3h · mini UT4M · 80 g/h"
+      },
+      "note": "Mini UT4M · semaine à 14 h · nourriture de course testée",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "B_haut"
+        ]
+      }
+    },
+    {
+      "week": 26,
+      "start": "2027-05-31",
+      "end": "2027-06-06",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "recup",
+      "week_type_label": "Récup",
+      "run_hours": 5.5,
+      "elevation_gain_m": 1500,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h30 · 1000 D+"
+      },
+      "note": "Récup du mini UT4M",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 27,
+      "start": "2027-06-07",
+      "end": "2027-06-13",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "charge",
+      "week_type_label": "Charge",
+      "run_hours": 8,
+      "elevation_gain_m": 3400,
+      "strength_hours": 1.6,
+      "quality": {
+        "type": "R",
+        "session": "R · 10×300 m récup 300 m trot"
+      },
+      "long_run": {
+        "category": "nuit",
+        "description": "6h de nuit (départ 1 h) · 2500 D+ · Chartreuse · 80 g/h"
+      },
+      "note": "",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "week": 28,
+      "start": "2027-06-14",
+      "end": "2027-06-20",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "exceptionnelle",
+      "week_type_label": "Charge (choc)",
+      "run_hours": 12,
+      "elevation_gain_m": 4500,
+      "strength_hours": 0.75,
+      "quality": {
+        "type": "T",
+        "session": "T en côte · 3×8' au seuil avec bâtons"
+      },
+      "long_run": {
+        "category": "tres_longue",
+        "description": "10-12h nuit + jour · 4000 D+ · Taillefer + Vercors · 80 g/h"
+      },
+      "note": "Répétition générale : matos, frontale, ravitos, nourriture de course · semaine à 14 h",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "B_haut"
+        ]
+      }
+    },
+    {
+      "week": 29,
+      "start": "2027-06-21",
+      "end": "2027-06-27",
+      "phase": "specifique",
+      "phase_label": "Spécifique montagne",
+      "week_type": "legere",
+      "week_type_label": "Allégée",
+      "run_hours": 6,
+      "elevation_gain_m": 2000,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 6 lignes droites (pas de fractionné)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "3h · 1200 D+"
+      },
+      "note": "Bilan avant affûtage",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 30,
+      "start": "2027-06-28",
+      "end": "2027-07-04",
+      "phase": "affutage",
+      "phase_label": "Affûtage",
+      "week_type": "affutage",
+      "week_type_label": "Affûtage",
+      "run_hours": 6.5,
+      "elevation_gain_m": 2200,
+      "strength_hours": 1.3,
+      "quality": {
+        "type": "T",
+        "session": "T · 4×1 km récup 1'"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "4h · 1500 D+ · 80 g/h"
+      },
+      "note": "Dernière longue · Acclimatation chaleur : sorties aux heures chaudes",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "A_legere",
+          "B_haut"
+        ]
+      }
+    },
+    {
+      "week": 31,
+      "start": "2027-07-05",
+      "end": "2027-07-11",
+      "phase": "affutage",
+      "phase_label": "Affûtage",
+      "week_type": "affutage",
+      "week_type_label": "Affûtage",
+      "run_hours": 5,
+      "elevation_gain_m": 1300,
+      "strength_hours": 0.5,
+      "quality": {
+        "type": "T",
+        "session": "T · 3×5' récup 2' (intensité gardée pendant l'affûtage)"
+      },
+      "long_run": {
+        "category": "courte",
+        "description": "2h · 800 D+"
+      },
+      "note": "Acclimatation chaleur (suite)",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": [
+          "mixte"
+        ]
+      }
+    },
+    {
+      "week": 32,
+      "start": "2027-07-12",
+      "end": "2027-07-18",
+      "phase": "affutage",
+      "phase_label": "Affûtage",
+      "week_type": "jour_j",
+      "week_type_label": "Jour J",
+      "run_hours": 0,
+      "elevation_gain_m": 0,
+      "strength_hours": 0,
+      "quality": {
+        "type": null,
+        "session": "Footing facile + 4 lignes droites"
+      },
+      "long_run": {
+        "category": "jour_j",
+        "description": "JOUR J vendredi 16 juillet"
+      },
+      "note": "Faux jour J calé sur l'UT4M 2027 (15-18 juillet)",
+      "strength": {
+        "phase": "mai-juin",
+        "sessions": []
+      }
+    }
+  ],
+  "strength_session_variants": {
+    "B_haut": {
+      "base": "B",
+      "blocks": [
+        1,
+        2,
+        3
+      ],
+      "label": "Séance B, haut du corps seulement"
+    },
+    "A_legere": {
+      "base": "A",
+      "sets": 2,
+      "label": "Séance A de la phase, 2 séries, la dernière avant le jour J"
+    }
+  }
+}

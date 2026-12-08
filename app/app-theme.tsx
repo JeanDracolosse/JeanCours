@@ -1,15 +1,13 @@
 import React from "react";
 import {
   ColorSchemeScript,
-  Container,
   createTheme,
   DEFAULT_THEME,
   MantineProvider,
   mergeMantineTheme,
-  AppShell,
   type MantineProviderProps,
 } from "@mantine/core";
-import { CustomHeader } from "./components/layout/customHeader";
+import { AppLayout } from "./components/layout/appLayout";
 
 import { generateColors } from "@mantine/colors-generator";
 
@@ -33,14 +31,7 @@ export function AppTheme({ children, ...props }: MantineProviderProps) {
     <>
       <ColorSchemeScript defaultColorScheme="auto" />
       <MantineProvider theme={theme} {...props} defaultColorScheme="auto">
-        <AppShell padding="md" header={{ height: 60 }}>
-          <AppShell.Header>
-            <CustomHeader />
-          </AppShell.Header>
-          <AppShell.Main>
-            <Container p="0">{children}</Container>
-          </AppShell.Main>
-        </AppShell>
+        <AppLayout>{children}</AppLayout>
       </MantineProvider>
     </>
   );

@@ -2,12 +2,8 @@ import type {
   ActivityMetricsType,
   DataSeriesType,
   DateRange,
-  DistanceType,
-  HrTimeInZoneType,
-  PowerTimeInZoneType,
   TrainingLoadDaysType,
   TrainingLoadWeeksType,
-  WeekType,
 } from "../interfaces";
 
 // Calls the backend API (BACKEND_URL). Throws on any non-2xx answer, with the backend's `detail` as message.
@@ -26,6 +22,17 @@ async function fetchApi<T>(path: string, params: URLSearchParams = new URLSearch
   return res.json();
 }
 
+/**
+ * Optional data: on failure (e.g. a 409 when no heart-rate threshold is stored) log it and use a fallback, so only the
+ * matching part of the page stays empty.
+ */
+export function orFallback<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  return promise.catch((error) => {
+    console.error(error);
+    return fallback;
+  });
+}
+
 function rangeParams(range: DateRange = {}, metricList: string[] = []): URLSearchParams {
   const params = new URLSearchParams();
   if (range.from) params.append("from", range.from);
@@ -34,24 +41,8 @@ function rangeParams(range: DateRange = {}, metricList: string[] = []): URLSearc
   return params;
 }
 
-export function getHrTimeInZone(range?: DateRange): Promise<HrTimeInZoneType> {
-  return fetchApi("/hrTimeInZone", rangeParams(range));
-}
-
-export function getPowerTimeInZone(range?: DateRange): Promise<PowerTimeInZoneType> {
-  return fetchApi("/powerTimeInZone", rangeParams(range));
-}
-
-export function getWeekTypes(): Promise<WeekType[]> {
-  return fetchApi("/weekTypes");
-}
-
 export function getIndex(range?: DateRange): Promise<string[]> {
   return fetchApi("/index", rangeParams(range));
-}
-
-export function getDistance(range?: DateRange): Promise<DistanceType> {
-  return fetchApi("/distance", rangeParams(range));
 }
 
 export function getMetricSumByWeek(metricList: string[], range?: DateRange): Promise<DataSeriesType> {
