@@ -27,6 +27,26 @@ export function orFallback<T>(promise: Promise<T>, fallback: T): Promise<T> {
   });
 }
 
+/**
+ * Maps items through an async call with at most `limit` calls running at once, keeping the order.
+ * @param limit Concurrent calls, to spare the backend when a page needs one call per week.
+ */
+export async function mapWithLimit<T, R>(items: T[], limit: number, call: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await call(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+// Concurrent /metricsByActivity calls of a page.
+export const RUN_CALLS_AT_ONCE = 8;
+
 function rangeParams(range: DateRange = {}, metricList: string[] = []): URLSearchParams {
   const params = new URLSearchParams();
   if (range.from) params.append("from", range.from);

@@ -237,8 +237,11 @@ export function weekAlerts(facts: WeekFacts[], i: number, t: AlertThresholds): A
     drop++;
   }
 
-  let sinceLight = 0;
-  while (sinceLight <= i && !isLight(facts, i - sinceLight, t)) sinceLight++;
+  // Weeks before the 5th can't be judged light (no 4-week reference). Without a light week among the judged ones, the
+  // gap is only known to be at least their number: kept when that already reaches the threshold.
+  let sinceLight: number | null = 0;
+  while (sinceLight <= i - 4 && !isLight(facts, i - sinceLight, t)) sinceLight++;
+  if (sinceLight > i - 4 && sinceLight < t.lightWeekMaxGap) sinceLight = null;
 
   return [
     peak("hours", week.hours, averageHours, averageHours, exceptional, t),
@@ -255,7 +258,12 @@ export function weekAlerts(facts: WeekFacts[], i: number, t: AlertThresholds): A
     ),
     finalize("ramp", ramp, ramp === null ? "ok" : above(ramp, t.ctlRampOrange, t.ctlRampRed), exceptional),
     finalize("drop", drop, drop >= t.ctlDropWeeks ? "orange" : "ok", exceptional),
-    finalize("light", sinceLight, sinceLight >= t.lightWeekMaxGap ? "orange" : "ok", exceptional),
+    finalize(
+      "light",
+      sinceLight,
+      sinceLight !== null && sinceLight >= t.lightWeekMaxGap ? "orange" : "ok",
+      exceptional
+    ),
     alertMonotony(week.loads7, exceptional, t),
     finalize(
       "rest",
@@ -290,6 +298,14 @@ export type WeekStatus = "ok" | "vigilance" | "stop";
 export function weekStatus(alerts: Alert[]): WeekStatus {
   if (alerts.some((alert) => alert.level === "red")) return "stop";
   return alerts.some((alert) => alert.level === "orange") ? "vigilance" : "ok";
+}
+
+/**
+ * The 4 last weeks done before next week: the week at position i if it is finished, otherwise the 4 before it.
+ */
+export function announcementReference(facts: WeekFacts[], i: number): WeekFacts[] {
+  const end = facts[i].finished ? i + 1 : i;
+  return facts.slice(Math.max(0, end - 4), end);
 }
 
 export type PlannedWeek = {

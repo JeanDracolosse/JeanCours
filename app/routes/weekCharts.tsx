@@ -10,6 +10,7 @@ import type { PlanWeek } from "~/interfaces";
 import {
   type Alert,
   type AlertLevel,
+  announcementReference,
   type AlertThresholds,
   buildWeekFacts,
   nextWeekAnnouncement,
@@ -21,7 +22,15 @@ import {
 } from "~/utils/alerts";
 import { formatHoursMinutes, formatMeters as meters, monthDate } from "~/utils/formatters";
 import { isoWeekRange, shiftIsoWeek } from "~/utils/isoWeek";
-import { getIndex, getMetricByActivity, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
+import {
+  getIndex,
+  getMetricByActivity,
+  getMetricSumByWeek,
+  getTrainingLoadByDay,
+  mapWithLimit,
+  orFallback,
+  RUN_CALLS_AT_ONCE,
+} from "~/utils/mongo";
 import { daysToRace, isExceptionalWeek, PLAN, planWeekFor, todayUtc } from "~/utils/plan";
 import { longRunHours, weekBlocks } from "~/utils/sessions";
 import { EMPTY_DAYS } from "~/utils/weekSeries";
@@ -60,8 +69,8 @@ export async function loader({ params }: { params: { year: string; week: string 
     getIndex(span),
     getMetricSumByWeek(["duration", "elevationGain"], span),
     orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
-    Promise.all(
-      runWeeks.map((target) => orFallback(getMetricByActivity(target.year, target.week, ["duration"]), null))
+    mapWithLimit(runWeeks, RUN_CALLS_AT_ONCE, (target) =>
+      orFallback(getMetricByActivity(target.year, target.week, ["duration"]), null)
     ),
   ]).then(([index, sums, daily, runLists]) => {
     const runs: Record<string, WeekRuns> = {};
@@ -92,7 +101,7 @@ export async function loader({ params }: { params: { year: string; week: string 
             longest: longest.length ? Math.max(...longest) : null,
             exceptional: isExceptionalWeek(nextPlan),
           },
-          facts.slice(Math.max(0, i - 3), i + 1),
+          announcementReference(facts, i),
           thresholds
         )
       : [];
@@ -113,7 +122,7 @@ function ErrorElement() {
   const error = useAsyncError();
   return (
     <Stack>
-      <Title order={4}>Pas de données sur cette semaine</Title>
+      <Title order={4}>Impossible de charger les alertes de la semaine</Title>
       <Text c="dimmed">{error instanceof Error ? error.message : String(error)}</Text>
     </Stack>
   );
@@ -171,6 +180,45 @@ export default function WeekCharts() {
           <ArrowRight size={22} />
         </ActionIcon>
       </Group>
+      {/* The plan's sessions need no backend data: only the totals, warnings and alerts wait for it. */}
+      {plan && (
+        <>
+          <SectionLabel>Séances</SectionLabel>
+          <SessionBlocks blocks={weekBlocks(plan)} />
+          <Suspense fallback={null}>
+            <Await resolve={data} errorElement={null}>
+              {({ hours, elevation }) => (
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
+                  <ProgressCard
+                    label="Course"
+                    done={formatHoursMinutes(hours)}
+                    target={`/ ${formatHoursMinutes(plan.run_hours)}`}
+                    ratio={plan.run_hours > 0 ? hours / plan.run_hours : 1}
+                  />
+                  <ProgressCard
+                    label="D+"
+                    done={meters(elevation)}
+                    target={`/ ${meters(plan.elevation_gain_m)}`}
+                    ratio={plan.elevation_gain_m > 0 ? elevation / plan.elevation_gain_m : 1}
+                  />
+                </SimpleGrid>
+              )}
+            </Await>
+          </Suspense>
+        </>
+      )}
+      {nextPlan && (
+        <>
+          <SectionLabel>Semaine prochaine</SectionLabel>
+          <Suspense fallback={null}>
+            <Await resolve={data} errorElement={null}>
+              {({ announcement }) => <NextWeekWarnings alerts={announcement} thresholds={thresholds} />}
+            </Await>
+          </Suspense>
+          <SessionBlocks blocks={weekBlocks(nextPlan)} quiet />
+        </>
+      )}
+      <SectionLabel>Alertes</SectionLabel>
       <Suspense
         fallback={
           <Flex justify="center">
@@ -179,39 +227,7 @@ export default function WeekCharts() {
         }
       >
         <Await resolve={data} errorElement={<ErrorElement />}>
-          {({ alerts, history, hours, elevation, announcement }) => (
-            <Stack gap={20}>
-              {plan && (
-                <>
-                  <SectionLabel>Séances</SectionLabel>
-                  <SessionBlocks blocks={weekBlocks(plan)} />
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
-                    <ProgressCard
-                      label="Course"
-                      done={formatHoursMinutes(hours)}
-                      target={`/ ${formatHoursMinutes(plan.run_hours)}`}
-                      ratio={plan.run_hours > 0 ? hours / plan.run_hours : 1}
-                    />
-                    <ProgressCard
-                      label="D+"
-                      done={meters(elevation)}
-                      target={`/ ${meters(plan.elevation_gain_m)}`}
-                      ratio={plan.elevation_gain_m > 0 ? elevation / plan.elevation_gain_m : 1}
-                    />
-                  </SimpleGrid>
-                </>
-              )}
-              {nextPlan && (
-                <>
-                  <SectionLabel>Semaine prochaine</SectionLabel>
-                  <NextWeekWarnings alerts={announcement} thresholds={thresholds} />
-                  <SessionBlocks blocks={weekBlocks(nextPlan)} quiet />
-                </>
-              )}
-              <SectionLabel>Alertes</SectionLabel>
-              <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />
-            </Stack>
-          )}
+          {({ alerts, history }) => <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />}
         </Await>
       </Suspense>
     </Stack>

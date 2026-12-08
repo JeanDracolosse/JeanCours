@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type Alert,
   type AlertId,
+  announcementReference,
   DEFAULT_THRESHOLDS,
   nextWeekAnnouncement,
   readThresholds,
@@ -168,6 +169,30 @@ describe("nextWeekAnnouncement", () => {
 
     // Then
     expect(alerts).toEqual([]);
+  });
+});
+
+describe("announcementReference", () => {
+  it("whenAnnouncementReference_thenLeavesOutTheUnfinishedWeek", () => {
+    // Given
+    const facts = [8, 8, 8, 8, 0.5].map((hours, i) => week({ hours, finished: i < 4 }));
+
+    // When
+    const reference = announcementReference(facts, 4);
+
+    // Then
+    expect(reference.map((entry) => entry.hours)).toEqual([8, 8, 8, 8]);
+  });
+
+  it("whenAnnouncementReference_thenKeepsAFinishedWeek", () => {
+    // Given
+    const facts = [7, 8, 8, 8, 9].map((hours) => week({ hours }));
+
+    // When
+    const reference = announcementReference(facts, 4);
+
+    // Then
+    expect(reference.map((entry) => entry.hours)).toEqual([8, 8, 8, 9]);
   });
 });
 

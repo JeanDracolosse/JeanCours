@@ -18,7 +18,15 @@ import {
 } from "~/utils/alerts";
 import { formatHoursMinutes, formatMeters as meters, shortDate } from "~/utils/formatters";
 import { addDays, toIsoWeek, weekChartsPath } from "~/utils/isoWeek";
-import { getIndex, getMetricByActivity, getMetricSumByWeek, getTrainingLoadByDay, orFallback } from "~/utils/mongo";
+import {
+  getIndex,
+  getMetricByActivity,
+  getMetricSumByWeek,
+  getTrainingLoadByDay,
+  mapWithLimit,
+  orFallback,
+  RUN_CALLS_AT_ONCE,
+} from "~/utils/mongo";
 import { daysToRace, PLAN, planWeekFor, SEASON, todayUtc } from "~/utils/plan";
 import { currentSeasonYear, PLAN_YEAR, seasonFor } from "~/utils/season";
 import { bigSessions } from "~/utils/sessions";
@@ -49,7 +57,10 @@ const mondaysBetween = (from: string, to: string) => {
 
 export async function loader({ params }: { params: { year?: string } }) {
   const today = todayUtc();
-  const year = params.year ? parseInt(params.year) : currentSeasonYear(today);
+  const asked = Number(params.year);
+  if (params.year !== undefined && !(Number.isInteger(asked) && asked >= 2000 && asked <= 2100))
+    throw new Response("Saison introuvable", { status: 404 });
+  const year = params.year === undefined ? currentSeasonYear(today) : asked;
   const season = seasonFor(year);
   const thresholds = readThresholds(process.env);
   const to = season.to < today ? season.to : today;
@@ -65,12 +76,10 @@ export async function loader({ params }: { params: { year?: string } }) {
           getIndex(span),
           getMetricSumByWeek(["duration", "elevationGain"], span),
           orFallback(getTrainingLoadByDay(span), EMPTY_DAYS),
-          Promise.all(
-            runMondays.map((monday) => {
-              const { year: isoYear, week } = toIsoWeek(monday);
-              return orFallback(getMetricByActivity(isoYear, week, ["duration"]), null);
-            })
-          ),
+          mapWithLimit(runMondays, RUN_CALLS_AT_ONCE, (monday) => {
+            const { year: isoYear, week } = toIsoWeek(monday);
+            return orFallback(getMetricByActivity(isoYear, week, ["duration"]), null);
+          }),
         ]).then(([index, sums, daily, runLists]) => {
           const runs: Record<string, WeekRuns> = {};
           runMondays.forEach((monday, i) => {
