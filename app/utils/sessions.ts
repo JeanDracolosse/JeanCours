@@ -73,6 +73,19 @@ export function remainingFooting(week: PlanWeek): number | null {
   return left < MIN_FOOTING_HOURS ? null : left;
 }
 
+/**
+ * D+ left for easy runs: planned D+ minus the long run's (the Daniels session counts as flat).
+ * @returns null when the long run gives no D+ (e.g. a back-to-back) or nothing is left.
+ */
+export function remainingElevation(week: PlanWeek): number | null {
+  const long = [...withoutParentheses(week.long_description).matchAll(/(\d+)\s*D\+/g)].map(([, meters]) =>
+    Number(meters)
+  );
+  if (long.length === 0) return null;
+  const left = week.elevation_gain_m - long.reduce((sum, meters) => sum + meters, 0);
+  return left > 0 ? left : null;
+}
+
 function strengthItem(id: string, phase: string): SessionItem {
   const duration = resolveSession(id, phase)?.duration.replace(/^≈\s*/, "");
   return { kind: "renfo", text: [STRENGTH_SHORT[id] ?? id, duration].filter(Boolean).join(" · ") };
@@ -90,15 +103,17 @@ export function weekBlocks(week: PlanWeek): SessionBlock[] {
   const evening = sessions.filter((id) => strengthBase(id) !== "B").map((id) => strengthItem(id, week.strength.phase));
   const separate = sessions.filter((id) => strengthBase(id) === "B").map((id) => strengthItem(id, week.strength.phase));
   const footing = remainingFooting(week);
+  const elevation = remainingElevation(week);
+  const footingText = [`≈ ${formatHoursMinutes(footing ?? 0, 5)}`, elevation !== null && `${elevation} D+`]
+    .filter(Boolean)
+    .join(" · ");
   return [
     {
       items: [{ kind: week.quality_type ? "daniels" : "footing", text: danielsText(week.quality_session) }, ...evening],
     },
     ...separate.map((item) => ({ items: [item] })),
     { items: [{ kind: "longue" as const, text: longText(week.long_description) }] },
-    ...(footing === null
-      ? []
-      : [{ items: [{ kind: "footing" as const, text: `≈ ${formatHoursMinutes(footing, 5)}` }], dashed: true }]),
+    ...(footing === null ? [] : [{ items: [{ kind: "footing" as const, text: footingText }], dashed: true }]),
   ];
 }
 

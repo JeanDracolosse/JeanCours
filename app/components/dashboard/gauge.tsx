@@ -1,6 +1,7 @@
 import React from "react";
 import { Box } from "@mantine/core";
 import { type Alert, alertDef, type AlertThresholds, formatAlertValue, gaugeMarks } from "~/utils/alerts";
+import { formatHoursMinutes, formatMeters } from "~/utils/formatters";
 import { levelColor } from "./ui";
 
 const SIZES = {
@@ -13,7 +14,8 @@ const percent = (ratio: number) => `${(ratio * 100).toFixed(1)}%`;
 
 /**
  * One alert as a horizontal bar: gray, orange then red zones (danger always on the right), a cursor at the value, the
- * value above it and each threshold under the bar where its zone starts.
+ * value above it and each threshold under the bar where its zone starts. Peaks show their amount above the cursor and
+ * their % under it.
  */
 export function Gauge({
   alert,
@@ -34,6 +36,18 @@ export function Gauge({
   const size_ = SIZES[size];
   const at = alert.value === null ? null : position(alert.value);
   const valueShift = at === null || at < 0.12 ? "translateX(0)" : at > 0.88 ? "translateX(-100%)" : "translateX(-50%)";
+  const formatted = alert.value === null ? "—" : formatAlertValue(def.kind, alert.value);
+  // Peaks: the amount above the cursor, the % under the bar.
+  const amount =
+    alert.amount === undefined
+      ? null
+      : alert.id === "dplus"
+        ? formatMeters(alert.amount)
+        : formatHoursMinutes(alert.amount);
+  const above = amount ?? formatted;
+  const below = amount !== null && at !== null ? formatted : null;
+  // A threshold label next to the % under the bar would overlap it.
+  const free = (mark: number) => below === null || Math.abs(mark - (at ?? 0)) > 0.14;
 
   return (
     <Box style={{ display: "flex", flexDirection: "column" }}>
@@ -47,7 +61,7 @@ export function Gauge({
           c={dim ? "dimmed" : levelColor(alert.level)}
           style={{ left: percent(at ?? 0), transform: valueShift, lineHeight: 1, whiteSpace: "nowrap" }}
         >
-          {alert.value === null ? "—" : formatAlertValue(def.kind, alert.value)}
+          {above}
         </Box>
       </Box>
       <Box pos="relative" h={size_.marker}>
@@ -81,8 +95,21 @@ export function Gauge({
         )}
       </Box>
       <Box pos="relative" h={16} fz={12} fw={700} style={{ lineHeight: "16px" }}>
-        {orange && orangeAt !== null && <Mark at={orangeAt} label={orange.label} color="var(--jc-text-orange)" />}
-        {red && redAt !== null && <Mark at={redAt} label={red.label} color="var(--jc-text-red)" />}
+        {orange && orangeAt !== null && free(orangeAt) && (
+          <Mark at={orangeAt} label={orange.label} color="var(--jc-text-orange)" />
+        )}
+        {red && redAt !== null && free(redAt) && <Mark at={redAt} label={red.label} color="var(--jc-text-red)" />}
+        {below !== null && (
+          <Box
+            component="span"
+            pos="absolute"
+            fz={size === "sm" ? 12 : 14}
+            c={dim ? "dimmed" : levelColor(alert.level)}
+            style={{ left: percent(at ?? 0), transform: valueShift, whiteSpace: "nowrap" }}
+          >
+            {below}
+          </Box>
+        )}
       </Box>
     </Box>
   );

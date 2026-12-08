@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { type Alert, ALERT_GROUPS, alertDef, type AlertLevel, type AlertThresholds } from "~/utils/alerts";
 import { Gauge } from "./gauge";
-import { Card, Note } from "./ui";
+import { Card, CardGrid, Note } from "./ui";
 
 const note = (alert: Alert) => (alert.asleep ? "veille" : alert.masked ? "masqué" : null);
 
@@ -61,7 +61,7 @@ export function WeekAlerts({
   return (
     <Stack gap={16}>
       {hot.length > 0 && (
-        <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing={16}>
+        <CardGrid min={300}>
           {hot.map((alert) => (
             <Card key={alert.id} level={alert.level} px={20} py={18}>
               <Stack gap={10}>
@@ -73,7 +73,7 @@ export function WeekAlerts({
               </Stack>
             </Card>
           ))}
-        </SimpleGrid>
+        </CardGrid>
       )}
       <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={16} style={{ alignItems: "start" }}>
         {ALERT_GROUPS.map((group) => {

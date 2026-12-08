@@ -21,7 +21,7 @@ import {
   type WeekStatus,
 } from "~/utils/alerts";
 import { formatHoursMinutes, formatMeters as meters, monthDate } from "~/utils/formatters";
-import { isoWeekRange, shiftIsoWeek } from "~/utils/isoWeek";
+import { addDays, isoWeekRange, shiftIsoWeek } from "~/utils/isoWeek";
 import {
   getIndex,
   getMetricByActivity,
@@ -118,6 +118,10 @@ export async function loader({ params }: { params: { year: string; week: string 
   return { data, plan: planWeekFor(range.from) ?? null, nextPlan, thresholds, today, monday: range.from, year, week };
 }
 
+export const meta = ({ params }: { params: { year: string; week: string } }) => [
+  { title: `Semaine du ${monthDate(isoWeekRange(parseInt(params.year), parseInt(params.week)).from)} · Jean Cours` },
+];
+
 function ErrorElement() {
   const error = useAsyncError();
   return (
@@ -144,7 +148,10 @@ export default function WeekCharts() {
     const target = shiftIsoWeek(year, week, delta);
     navigate(`/weekCharts/${target.year}/${target.week}`);
   };
-  const days = daysToRace(today);
+  // A week still to come has no data: no status, no alerts.
+  const started = monday <= today;
+  // Days to the race from today in the current week, from the Monday in any other.
+  const days = daysToRace(started && today <= addDays(monday, 6) ? today : monday);
   const subtitle = plan
     ? [`S${plan.week} / ${PLAN.length}`, days >= 0 && `J-${days}`].filter(Boolean).join(" · ")
     : null;
@@ -169,11 +176,13 @@ export default function WeekCharts() {
                 {subtitle}
               </Text>
             )}
-            <Suspense fallback={null}>
-              <Await resolve={data} errorElement={null}>
-                {({ status }) => <StatusPill status={status} />}
-              </Await>
-            </Suspense>
+            {started && (
+              <Suspense fallback={null}>
+                <Await resolve={data} errorElement={null}>
+                  {({ status }) => <StatusPill status={status} />}
+                </Await>
+              </Suspense>
+            )}
           </Group>
         </Stack>
         <ActionIcon variant="light" size={44} radius={8} aria-label="Semaine suivante" onClick={() => goToWeek(1)}>
@@ -218,18 +227,22 @@ export default function WeekCharts() {
           <SessionBlocks blocks={weekBlocks(nextPlan)} quiet />
         </>
       )}
-      <SectionLabel>Alertes</SectionLabel>
-      <Suspense
-        fallback={
-          <Flex justify="center">
-            <Loader size={50} />
-          </Flex>
-        }
-      >
-        <Await resolve={data} errorElement={<ErrorElement />}>
-          {({ alerts, history }) => <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />}
-        </Await>
-      </Suspense>
+      {started && (
+        <>
+          <SectionLabel>Alertes</SectionLabel>
+          <Suspense
+            fallback={
+              <Flex justify="center">
+                <Loader size={50} />
+              </Flex>
+            }
+          >
+            <Await resolve={data} errorElement={<ErrorElement />}>
+              {({ alerts, history }) => <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />}
+            </Await>
+          </Suspense>
+        </>
+      )}
     </Stack>
   );
 }

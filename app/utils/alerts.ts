@@ -145,6 +145,8 @@ export type Alert = {
   masked: boolean;
   // Peak alert asleep: the 4-week average is under the minimum hours.
   asleep: boolean;
+  // Peaks only: the amount compared (hours, or meters for D+).
+  amount?: number;
 };
 
 export const PEAK_IDS: AlertId[] = ["hours", "dplus", "long"];
@@ -175,7 +177,7 @@ function peak(
   const change = changePercent(value, reference);
   const asleep = averageHours !== null && averageHours < t.peakMinHours;
   const level = change === null ? "ok" : above(change, t.peakOrange * 100, t.peakRed * 100);
-  return finalize(id, change, level, exceptional, asleep);
+  return { ...finalize(id, change, level, exceptional, asleep), amount: value };
 }
 
 // The 4 weeks before week i, or null when the history is shorter.

@@ -121,6 +121,19 @@ describe("weekAlerts", () => {
     expect(alert.hours.value).toBeCloseTo(100);
   });
 
+  it("whenWeekAlerts_thenPeakAlertsKeepTheirAmount", () => {
+    // Given
+    const facts = [...history(), week({ hours: 11.5, elevation: 3120, longest: 3 })];
+
+    // When
+    const alerts = weekAlerts(facts, facts.length - 1, t);
+
+    // Then
+    const alert = byId(alerts);
+    expect([alert.hours.amount, alert.dplus.amount, alert.long.amount]).toEqual([11.5, 3120, 3]);
+    expect(alert.tsb.amount).toBeUndefined();
+  });
+
   it("whenWeekAlerts_thenRestDaysUnderMinimumAreOrange", () => {
     // Given
     const facts = [...history(), week({ restDays: 1 })];

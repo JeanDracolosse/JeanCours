@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { PLAN } from "./plan";
-import { bigSessions, danielsText, longRunHours, longText, remainingFooting, weekBlocks } from "./sessions";
+import {
+  bigSessions,
+  danielsText,
+  longRunHours,
+  longText,
+  remainingElevation,
+  remainingFooting,
+  weekBlocks,
+} from "./sessions";
 
 const planWeek = (number: number) => PLAN[number - 1];
 
@@ -37,6 +45,30 @@ describe("remainingFooting", () => {
 
     // Then
     expect(results).toEqual([null, null]);
+  });
+});
+
+describe("remainingElevation", () => {
+  it("whenRemainingElevation_thenSubtractsTheLongRunElevation", () => {
+    // Given
+    const week = planWeek(1); // 1500 m, long run 2h15 · 700 D+
+
+    // When
+    const meters = remainingElevation(week);
+
+    // Then
+    expect(meters).toBe(800);
+  });
+
+  it("whenRemainingElevation_thenNullWhenTheLongRunGivesNoElevation", () => {
+    // Given
+    const week = planWeek(7); // back-to-back 2h15 + 1h15, no D+
+
+    // When
+    const meters = remainingElevation(week);
+
+    // Then
+    expect(meters).toBeNull();
   });
 });
 
@@ -96,7 +128,7 @@ describe("weekBlocks", () => {
       ["daniels: R · 8×200 m", "renfo: A · 50 min"],
       ["renfo: B · 45 min"],
       ["longue: 2h15 · 700 D+"],
-      ["footing: ≈ 2 h 45"],
+      ["footing: ≈ 2 h 45 · 800 D+"],
     ]);
     expect(blocks[3].dashed).toBe(true);
   });

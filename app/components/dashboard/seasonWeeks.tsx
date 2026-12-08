@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import type { AlertLevel } from "~/utils/alerts";
+import { formatHoursMinutes } from "~/utils/formatters";
 import { Card } from "./ui";
 
 export type SeasonColumn = {
@@ -59,6 +60,11 @@ export function SeasonWeeks({
                 <UnstyledButton
                   key={column.monday}
                   aria-label={column.label}
+                  title={[
+                    column.label,
+                    formatHoursMinutes(column.done) +
+                      (column.planned === undefined ? "" : ` / ${formatHoursMinutes(column.planned)}`),
+                  ].join(" · ")}
                   onClick={() => onOpen(column.monday)}
                   pos="relative"
                   h={BAR_HEIGHT}

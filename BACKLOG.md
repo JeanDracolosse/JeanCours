@@ -2,17 +2,7 @@
 
 One topic at a time. Move an item to Done when it's committed.
 
-## Next: usage interview (2026-12-07), done, not committed yet
-
 The site is used on a computer, for analysis and for the Sunday review. Theme follows the device.
-
-- [x] **Week page, day by day**: table Monday → Sunday. Planned (week template + the week's Daniels session, long run, A/B/mixte strength) next to what was done (every run: duration, km, D+). Strength: only the big sessions (A, B, mixte), never Myrtl, core, morning push-ups or Lunge Matrix.
-- [x] **Week template back in the JSON** (`weekly_template`), trimmed to the big sessions. From the original export: lun repos · mar Daniels + séance A · mer midi · jeu séance B ou midi · ven midi ou repos · sam repos (séance B possible) · dim longue · back-to-back sam + dim, repos ven + lun.
-- [x] **Compare weeks**: each week total (km, hours, D+, TSS, runs) with its gap to the previous week and to the 4-week average.
-- [x] **Remove the per-run charts** on the week page (Volume, Zones, Allure per run): the day-by-day table replaces them.
-- [x] **Remove the power zones** (keep HR zones on the season page).
-- [x] **Rename** « Comment je me sens » → « État de forme ».
-- [x] Dark mode check (theme stays automatic).
 
 ## Plan de saison
 
@@ -25,6 +15,31 @@ The site is used on a computer, for analysis and for the Sunday review. Theme fo
 - [ ] `getMetricByActivity` arrays may misalign if a run lacks a metric (backend `$push`): check with a run without power
 - [ ] Read the plan directly from the Sheet instead of re-exporting the CSV
 - [ ] MCP server to ask Claude « où j'en suis ? » with the real data
-- [ ] Compare the number of runs with S-1 and the 4-week average (needs a weekly run count from the backend; km, hours, D+ and TSS are compared)
+- [ ] Check the rest days of the week of 16 Feb 2026: the real data gives 1 day without a run (orange) and monotony 2.16 (orange), while the design brief expected no alert
+
+## Ideas: visual, data only, no advice
+
+Ideas only, nothing decided. Each one keeps the rule: show only what isn't shown elsewhere.
+
+Week page
+- [ ] Hover on a gauge: the two numbers behind it (e.g. « 11 h 30 · moyenne 7 h 54 », « CTL 52,4 → 58,4 »), as a tooltip, never as text on the page
+- [ ] Keyboard ← / → to change week (and season)
+- [ ] Skeleton cards while the alerts load, shaped like the real cards, instead of the spinner
+- [ ] Footing card for weeks whose long run has no duration (défi, 30 km, marathon): estimate it from the plan's hours alone, or hide it as today
+- [ ] A small « J-n » countdown chip that turns accent on race week
+
+Season page
+- [ ] Switch hours ↔ D+ on the weeks chart (same columns, same cells)
+- [ ] Current phase highlighted in the phases row
+- [ ] A thin line of CTL under the weeks chart, on the same columns (one metric, its own axis)
+- [ ] Count of weeks per status (OK, Vigilance, Stop) next to the ALERTES label, as three small pills
+- [ ] Which alert fires most often this season, as cells per alert (10 rows × weeks), the same cells as the weeks chart
+
+Speed and robustness
+- [ ] Cache the loaders of finished weeks and past seasons (`Cache-Control` / `s-maxage` on Vercel): their data no longer changes
+- [ ] Prefetch the previous and next week on hover of the arrows (`<Link prefetch="intent">`)
+- [ ] `buildWeekFacts` test with a fake daily load, and a test for the alert strip (6 weeks)
 
 ## Done
+
+- [x] Week and season redesign from the design canvas: session blocks, totals, next week, 10 load alerts with gauges, season weeks chart, upcoming big sessions, weeks in alert. Replaced the usage-interview items (day-by-day table, comparisons with S-1 and the 4-week average, État de forme)

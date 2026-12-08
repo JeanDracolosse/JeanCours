@@ -113,6 +113,8 @@ export async function loader({ params }: { params: { year?: string } }) {
   return { data, year, plan: season.plan, today, lastYear: Math.max(PLAN_YEAR, currentSeasonYear(today)) };
 }
 
+export const meta = ({ data }: { data?: { year: number } }) => [{ title: `Saison ${data?.year ?? ""} · Jean Cours` }];
+
 function ErrorElement() {
   const error = useAsyncError();
   return (
@@ -211,15 +213,16 @@ function PlanSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string
   );
 }
 
-function FreeSeason({ weeks, open }: { weeks: SeasonWeek[]; open: (monday: string) => void }) {
+function FreeSeason({ weeks, today, open }: { weeks: SeasonWeek[]; today: string; open: (monday: string) => void }) {
   if (weeks.length === 0) return null;
+  const thisMonday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
   const total = sum(weeks.map((week) => week.hours));
   const columns: SeasonColumn[] = weeks.map((week) => ({
     monday: week.monday,
     label: shortDate(week.monday),
     done: week.hours,
     level: LEVEL[week.status],
-    current: false,
+    current: week.monday === thisMonday,
     tag: week.light ? "légère" : undefined,
   }));
   const alertWeeks: AlertWeek[] = weeks
@@ -335,7 +338,11 @@ export default function SeasonCharts() {
       >
         <Await resolve={data} errorElement={<ErrorElement />}>
           {({ weeks }) =>
-            plan ? <PlanSeason weeks={weeks} today={today} open={open} /> : <FreeSeason weeks={weeks} open={open} />
+            plan ? (
+              <PlanSeason weeks={weeks} today={today} open={open} />
+            ) : (
+              <FreeSeason weeks={weeks} today={today} open={open} />
+            )
           }
         </Await>
       </Suspense>

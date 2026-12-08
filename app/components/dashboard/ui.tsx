@@ -4,6 +4,35 @@ import { Box, Paper, type PaperProps, Text } from "@mantine/core";
 import type { AlertLevel, WeekStatus } from "~/utils/alerts";
 import type { SessionKind } from "~/utils/sessions";
 
+/**
+ * A grid of cards with as many columns of at least `min` px as fit. The cards stretch to fill the row, unless `fill`
+ * keeps empty columns (a lone card stays card-sized).
+ */
+export function CardGrid({
+  min,
+  gap = 16,
+  fill,
+  children,
+}: {
+  min: number;
+  gap?: number;
+  fill?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Box
+      style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(${fill ? "auto-fill" : "auto-fit"}, minmax(min(${min}px, 100%), 1fr))`,
+        gap,
+        alignItems: "stretch",
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
 /** Short section title in small capitals (SÉANCES, ALERTES…). */
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
