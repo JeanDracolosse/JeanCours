@@ -1,8 +1,10 @@
-// Season plans, written by hand: one YAML file per season in app/data/saisons/, its strength sessions included.
+// Season plans, written by hand: one YAML file per season in app/data/saisons/, and the strength sessions they use,
+// shared by every season, in app/data/renfo.yaml.
 import { parse } from "yaml";
-import type { PlanWeek, SeasonFile, SeasonPlan } from "~/interfaces";
+import type { PlanWeek, RenfoFile, SeasonFile, SeasonPlan, StrengthLibrary } from "~/interfaces";
 import { DAY_MS } from "./isoWeek";
-import { sortPlans, toSeasonPlan } from "./planFile";
+import { sortPlans, toSeasonPlan, toStrengthLibrary } from "./planFile";
+import renfoFile from "../data/renfo.yaml?raw";
 
 const seasonFiles = import.meta.glob<string>("../data/saisons/*.yaml", {
   query: "?raw",
@@ -10,10 +12,12 @@ const seasonFiles = import.meta.glob<string>("../data/saisons/*.yaml", {
   eager: true,
 });
 
+export const RENFO: StrengthLibrary = toStrengthLibrary(parse(renfoFile) as RenfoFile, "renfo.yaml");
+
 // Sorted by race day.
 export const PLANS: SeasonPlan[] = sortPlans(
   Object.entries(seasonFiles).map(([path, text]) =>
-    toSeasonPlan(parse(text) as SeasonFile, path.split("/").pop() ?? path)
+    toSeasonPlan(parse(text) as SeasonFile, path.split("/").pop() ?? path, RENFO)
   )
 );
 

@@ -6,20 +6,19 @@ import type { StrengthExercise } from "~/interfaces";
 /**
  * One strength session: warm-up and its exercises.
  * @param props.id Anchor (`renfo-<id>`), so the week page can link to it.
- * @param props.notes Extra lines under the header (e.g. the session's variants).
  */
 export default function StrengthSessionCard({
   id,
   title,
+  duration,
   warmup,
   exercises,
-  notes = [],
 }: {
   id: string;
   title: string;
+  duration: string;
   warmup?: string;
   exercises: StrengthExercise[];
-  notes?: string[];
 }) {
   const detailed = exercises.some((exercise) => exercise.tempo || exercise.rest || exercise.load);
   return (
@@ -27,12 +26,8 @@ export default function StrengthSessionCard({
       <Title order={3} fz={20}>
         {title}
       </Title>
+      <Text c="dimmed">{duration}</Text>
       {warmup && <Text mt="xs">{warmup}</Text>}
-      {notes.map((note) => (
-        <Text key={note} mt="xs" c="dimmed" fs="italic">
-          {note}
-        </Text>
-      ))}
       <Divider my="sm" />
       {/* Phones get a compact list; the table needs about 800 px. */}
       <Stack gap="sm" hiddenFrom={detailed ? "sm" : undefined}>

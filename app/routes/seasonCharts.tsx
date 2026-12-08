@@ -100,14 +100,13 @@ function PlanSeason({
   // The weeks after the race of the year before come first: done bars only, no phase.
   const before = weeks.filter((week) => week.monday < season.start);
   const planWeeks = weeks.filter((week) => week.monday >= season.start);
-  // « Base (Daniels I/II) » is shown as « Base »; neighbours with the same name make one phase.
+  // Neighbours with the same name make one phase.
   const phases = season.phases
     .reduce<Phase[]>(
-      (merged, phase) => {
-        const name = phase.name.replace(/\s*\(.*\)$/, "");
+      (merged, { name, weeks }) => {
         const last = merged[merged.length - 1];
-        if (merged.length > 1 && last.name === name) last.weeks += phase.weeks;
-        else merged.push({ name, weeks: phase.weeks });
+        if (merged.length > 1 && last.name === name) last.weeks += weeks;
+        else merged.push({ name, weeks });
         return merged;
       },
       [{ name: "", weeks: before.length }]

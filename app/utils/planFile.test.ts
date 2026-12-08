@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RenfoFile, SeasonFile, SeasonFileWeek } from "~/interfaces";
-import {
-  resolveSession,
-  sortPlans,
-  strengthFamily,
-  strengthVersion,
-  toSeasonPlan,
-  toStrengthLibrary,
-} from "./planFile";
+import { sortPlans, strengthFamily, strengthVersion, toSeasonPlan, toStrengthLibrary } from "./planFile";
 
 const renfoFile = (): RenfoFile => ({
   seances: {
@@ -21,10 +14,6 @@ const renfoFile = (): RenfoFile => ({
       ],
     },
     "mixte-1": { titre: "Mixte", duree: "≈ 30 min", exercices: [{ nom: "Gainage", series: "2×30 s" }] },
-  },
-  variantes: {
-    A_legere: { base: "A-1", titre: "Séance A légère", series: 2 },
-    A_debut: { base: "A-1", titre: "Début de A", blocs: [1] },
   },
 });
 
@@ -60,14 +49,13 @@ const seasonFile = (fields: Partial<SeasonFile> = {}): SeasonFile => ({
     },
     { nom: "Affûtage", semaines: [week({ renfo: undefined, choc: true })] },
   ],
-  renfo: renfoFile(),
   ...fields,
 });
 
 const oneWeek = (fields: Partial<SeasonFileWeek>) =>
   seasonFile({ phases: [{ nom: "Base", semaines: [week(fields)] }], jour_j: "2026-12-13" });
-const parse = (file: SeasonFile) => toSeasonPlan(file, "test.yaml");
-const library = toStrengthLibrary(renfoFile(), "test.yaml");
+const library = toStrengthLibrary(renfoFile(), "renfo.yaml");
+const parse = (file: SeasonFile) => toSeasonPlan(file, "test.yaml", library);
 
 describe("toStrengthLibrary", () => {
   it("whenToStrengthLibrary_thenChainedExercisesShareTheBlockBefore", () => {
@@ -86,16 +74,15 @@ describe("toStrengthLibrary", () => {
     expect(exercises[2]).toMatchObject({ name: "Pont", sets: "3×12", rest: "60 s", how: ["Monte les hanches"] });
   });
 
-  it("whenToStrengthLibrary_thenUnknownVariantBaseThrows", () => {
+  it("whenToStrengthLibrary_thenVariantsThrow", () => {
     // Given
-    const file = renfoFile();
-    file.variantes = { B_haut: { base: "B-1", titre: "B haut" } };
+    const file = { ...renfoFile(), variantes: { B_haut: { base: "B-1" } } };
 
     // When
     const run = () => toStrengthLibrary(file, "test.yaml");
 
     // Then
-    expect(run).toThrow("séance de base « B-1 » inconnue");
+    expect(run).toThrow("« variantes » n'existe plus");
   });
 
   it("whenToStrengthLibrary_thenEmptyExerciseThrows", () => {
@@ -118,58 +105,33 @@ describe("toStrengthLibrary", () => {
     const result = toStrengthLibrary(file, "test.yaml");
 
     // Then
-    expect(result).toEqual({ sessions: [], variants: {} });
+    expect(result).toEqual({ sessions: [] });
   });
 });
 
 describe("strengthVersion", () => {
-  it("whenStrengthVersion_thenNumberAfterTheDashOrTheVariantBase", () => {
+  it("whenStrengthVersion_thenNumberAfterTheDash", () => {
     // Given
-    const ids = ["A-1", "A_legere", "gainage"];
+    const ids = ["A-1", "B_haut-3", "gainage"];
 
     // When
-    const versions = ids.map((id) => strengthVersion(library, id));
+    const versions = ids.map(strengthVersion);
 
     // Then
-    expect(versions).toEqual([1, 1, null]);
+    expect(versions).toEqual([1, 3, null]);
   });
 });
 
 describe("strengthFamily", () => {
   it("whenStrengthFamily_thenIdWithoutVersion", () => {
     // Given
-    const ids = ["A-1", "A_legere", "mixte-1"];
+    const ids = ["A-1", "B_haut-3", "mixte-1"];
 
     // When
-    const families = ids.map((id) => strengthFamily(library, id));
+    const families = ids.map(strengthFamily);
 
     // Then
-    expect(families).toEqual(["A", "A", "mixte"]);
-  });
-});
-
-describe("resolveSession", () => {
-  it("whenResolveSession_thenSetsVariantChangesTheSets", () => {
-    // Given
-    const id = "A_legere";
-
-    // When
-    const session = resolveSession(library, id);
-
-    // Then
-    expect(session?.title).toBe("Séance A légère");
-    expect(session?.exercises.map((exercise) => exercise.sets)).toEqual(["2×8", "2×8", "2×12"]);
-  });
-
-  it("whenResolveSession_thenBlocksVariantKeepsItsBlocks", () => {
-    // Given
-    const id = "A_debut";
-
-    // When
-    const session = resolveSession(library, id);
-
-    // Then
-    expect(session?.exercises.map((exercise) => exercise.name)).toEqual(["Fente", "Step-down"]);
+    expect(families).toEqual(["A", "B_haut", "mixte"]);
   });
 });
 
@@ -326,10 +288,21 @@ describe("toSeasonPlan", () => {
     const file = seasonFile();
 
     // When
-    const run = () => toSeasonPlan(file, "2027.yaml");
+    const run = () => toSeasonPlan(file, "2027.yaml", library);
 
     // Then
     expect(run).toThrow("jour_j (2026-12-27) n'est pas en 2027");
+  });
+
+  it("whenToSeasonPlan_thenRenfoInsideASeasonThrows", () => {
+    // Given
+    const file = { ...seasonFile(), renfo: renfoFile() };
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("les séances vont dans app/data/renfo.yaml");
   });
 
   it("whenToSeasonPlan_thenMissingFieldThrows", () => {

@@ -40,7 +40,6 @@ export type RenfoFileExercise = {
 
 export type RenfoFile = {
   seances: Record<string, { titre: string; duree: string; echauffement?: string; exercices: RenfoFileExercise[] }>;
-  variantes?: Record<string, { base: string; titre: string; blocs?: number[]; series?: number }>;
 };
 
 export type SeasonFile = {
@@ -49,7 +48,6 @@ export type SeasonFile = {
   // Monday of week 1.
   debut: string;
   phases: { nom: string; semaines: SeasonFileWeek[] }[];
-  renfo?: RenfoFile;
 };
 
 // The plan as the site reads it.
@@ -73,11 +71,8 @@ export type StrengthSession = {
   exercises: StrengthExercise[];
 };
 
-export type StrengthVariant = { base: string; label: string; blocks?: number[]; sets?: number };
-
 export type StrengthLibrary = {
   sessions: StrengthSession[];
-  variants: Record<string, StrengthVariant>;
 };
 
 // One plan week, flattened for the components.
@@ -107,6 +102,5 @@ export type SeasonPlan = {
   start: string;
   end: string;
   phases: { name: string; weeks: number }[];
-  renfo: StrengthLibrary;
   weeks: PlanWeek[];
 };

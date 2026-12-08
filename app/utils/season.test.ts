@@ -10,7 +10,6 @@ const fakePlan = (year: number, start: string, end: string): SeasonPlan => ({
   start,
   end,
   phases: [],
-  renfo: { sessions: [], variants: {} },
   weeks: [],
 });
 

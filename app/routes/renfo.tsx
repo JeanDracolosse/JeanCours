@@ -2,37 +2,29 @@ import React from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { Stack, Tabs, Title } from "@mantine/core";
 import StrengthSessionCard from "~/components/plan/strengthSessionCard";
-import { currentOrNextPlan, planFor, PLANS, todayUtc } from "~/utils/plan";
+import { currentOrNextPlan, PLANS, RENFO, todayUtc } from "~/utils/plan";
 import { strengthVersion } from "~/utils/planFile";
 
-// The renfo of the plan in progress, or else the next one, or else the last one. The version of the last week with
-// renfo up to today opens by default (the race week has none).
+// Every strength session of app/data/renfo.yaml. The version of the last week with renfo up to today, in the plan in
+// progress (or else the next one, or else the last one), opens by default (the race week has none).
 export async function loader() {
   const today = todayUtc();
   const plan = currentOrNextPlan(today) ?? PLANS[PLANS.length - 1];
   const week = plan?.weeks.filter((entry) => entry.start <= today && entry.strength.length > 0).pop();
-  const version = plan && week ? strengthVersion(plan.renfo, week.strength[0]) : null;
-  return { year: plan?.year ?? null, currentVersion: version };
+  return { currentVersion: week ? strengthVersion(week.strength[0]) : null };
 }
 
 export const meta = () => [{ title: "Renfo · Jean Cours" }];
 
 export default function Renfo() {
-  const { year, currentVersion } = useLoaderData<typeof loader>();
+  const { currentVersion } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const plan = year === null ? undefined : planFor(year);
-  if (!plan) return <Title order={1}>Renfo</Title>;
-  const library = plan.renfo;
+  const library = RENFO;
 
   // One tab per version (A-1, B-1, mixte-1 → 1); sessions without a number go in « Autres » (0).
-  const versionOf = (id: string) => strengthVersion(library, id) ?? 0;
+  const versionOf = (id: string) => strengthVersion(id) ?? 0;
   const versions = [...new Set(library.sessions.map((session) => versionOf(session.id)))];
   const tab = searchParams.get("version") ?? String(currentVersion ?? versions[0]);
-  // Variants are listed under the session they come from.
-  const variantNotes = (sessionId: string) =>
-    Object.values(library.variants)
-      .filter((variant) => variant.base === sessionId)
-      .map((variant) => `Variante : ${variant.label}`);
 
   return (
     <Stack gap={20}>
@@ -60,9 +52,9 @@ export default function Renfo() {
                     key={session.id}
                     id={session.id}
                     title={session.title}
+                    duration={session.duration}
                     warmup={session.warmup}
                     exercises={session.exercises}
-                    notes={variantNotes(session.id)}
                   />
                 ))}
             </Stack>

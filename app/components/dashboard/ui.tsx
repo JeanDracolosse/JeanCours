@@ -51,21 +51,13 @@ const TINTS: Record<AlertLevel, { bg?: string; border: string }> = {
 /** A card, tinted with the color of an alert level. */
 export function Card({
   level = "ok",
-  dashed,
   style,
   children,
   ...props
-}: PaperProps & { id?: string; level?: AlertLevel; dashed?: boolean; children: React.ReactNode }) {
+}: PaperProps & { id?: string; level?: AlertLevel; children: React.ReactNode }) {
   const tint = TINTS[level];
   return (
-    <Paper
-      radius={12}
-      px={18}
-      py={14}
-      bg={dashed ? "transparent" : tint.bg}
-      style={{ border: dashed ? "2px dashed var(--mantine-color-default-border)" : tint.border, ...style }}
-      {...props}
-    >
+    <Paper radius={12} px={18} py={14} bg={tint.bg} style={{ border: tint.border, ...style }} {...props}>
       {children}
     </Paper>
   );

@@ -12,12 +12,12 @@ const isObject = (value: unknown) => typeof value === "object" && value !== null
 const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 /**
- * A season's strength sessions: block numbers come from `enchaine` (an exercise done during the previous one's rest).
- * @param raw The season file's `renfo` section.
+ * The strength sessions: block numbers come from `enchaine` (an exercise done during the previous one's rest).
+ * @param raw The parsed app/data/renfo.yaml.
  * @param where The file name, for error messages.
  */
 export function toStrengthLibrary(raw: RenfoFile | undefined, where: string): StrengthLibrary {
-  check(!raw?.variantes || isObject(raw.seances), where, "« renfo » a des « variantes » mais pas de « seances »");
+  check(!raw || !("variantes" in raw), where, "« variantes » n'existe plus : écrire chaque séance en entier");
   const sessions = Object.entries(raw?.seances ?? {}).map(([id, session]) => {
     const at = `${where}, renfo ${id}`;
     check(
@@ -48,14 +48,7 @@ export function toStrengthLibrary(raw: RenfoFile | undefined, where: string): St
     });
     return { id, title: session.titre, duration: session.duree, warmup: session.echauffement, exercises };
   });
-  const variants = Object.fromEntries(
-    Object.entries(raw?.variantes ?? {}).map(([id, variant]) => {
-      check(isObject(variant), `${where}, variante ${id}`, "« base » et « titre » sont obligatoires");
-      check(raw?.seances[variant.base], `${where}, variante ${id}`, `séance de base « ${variant.base} » inconnue`);
-      return [id, { base: variant.base, label: variant.titre, blocks: variant.blocs, sets: variant.series }];
-    })
-  );
-  return { sessions, variants };
+  return { sessions };
 }
 
 // The Daniels type is the session's first letter: « R · 8×200 m », « T + M · … », « R léger · … ».
@@ -65,10 +58,11 @@ const qualityType = (session: string) => /^([RITM])(?=[\s·+]|$)/.exec(session.t
  * A season plan: week numbers and dates come from `debut`.
  * @param raw The parsed season file.
  * @param where The file name, for error messages.
+ * @param renfo The strength sessions the weeks may use.
  * @throws When a field is missing, a strength session is unknown, the last week does not hold the race day, or a
  * file named like « 2027.yaml » has its race in another year.
  */
-export function toSeasonPlan(raw: SeasonFile, where: string): SeasonPlan {
+export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibrary): SeasonPlan {
   check(raw?.nom && Array.isArray(raw.phases) && raw.phases.length, where, "« nom » et « phases » sont obligatoires");
   check(isDay(raw.jour_j), where, "« jour_j » doit être une date AAAA-MM-JJ");
   check(isDay(raw.debut), where, "« debut » doit être une date AAAA-MM-JJ");
@@ -83,8 +77,8 @@ export function toSeasonPlan(raw: SeasonFile, where: string): SeasonPlan {
       "« nom » et « semaines » (une liste non vide) sont obligatoires"
     )
   );
-  const renfo = toStrengthLibrary(raw.renfo, where);
-  const sessionIds = [...renfo.sessions.map((session) => session.id), ...Object.keys(renfo.variants)];
+  check(!("renfo" in raw), where, "« renfo » n'est plus dans une saison : les séances vont dans app/data/renfo.yaml");
+  const sessionIds = renfo.sessions.map((session) => session.id);
 
   const weeks: PlanWeek[] = raw.phases
     .flatMap((phase) => phase.semaines)
@@ -135,7 +129,6 @@ export function toSeasonPlan(raw: SeasonFile, where: string): SeasonPlan {
     start: weeks[0].start,
     end: last.end,
     phases: raw.phases.map((phase) => ({ name: phase.nom, weeks: phase.semaines.length })),
-    renfo,
     weeks,
   };
 }
@@ -155,43 +148,17 @@ export function sortPlans(plans: SeasonPlan[]): SeasonPlan[] {
 }
 
 /**
- * A strength session's version: « A-2 » → 2; a variant has its base's.
+ * A strength session's version: « A-2 » → 2, « B_haut-3 » → 3.
  * @returns null without a version number.
  */
-export function strengthVersion(library: StrengthLibrary, id: string): number | null {
-  const base = library.variants[id]?.base ?? id;
-  const match = /-(\d+)$/.exec(base);
+export function strengthVersion(id: string): number | null {
+  const match = /-(\d+)$/.exec(id);
   return match ? Number(match[1]) : null;
 }
 
 /**
- * A strength session without its version: « A-2 » → « A », « B_haut » → « B ».
+ * A strength session without its version: « A-2 » → « A », « B_haut-3 » → « B_haut ».
  */
-export function strengthFamily(library: StrengthLibrary, id: string): string {
-  return (library.variants[id]?.base ?? id).replace(/-\d+$/, "");
-}
-
-export type ResolvedSession = {
-  id: string;
-  title: string;
-  duration: string;
-  exercises: StrengthExercise[];
-};
-
-/**
- * A strength session, variants included (B_haut keeps some blocks, A_legere has fewer sets).
- * @param library The season's strength sessions.
- * @param id Session or variant id, as in a week's `strength`.
- */
-export function resolveSession(library: StrengthLibrary, id: string): ResolvedSession | undefined {
-  const variant = library.variants[id];
-  const session = library.sessions.find((entry) => entry.id === (variant ? variant.base : id));
-  if (!session) return undefined;
-  let exercises = session.exercises;
-  if (variant?.blocks) exercises = exercises.filter((exercise) => variant.blocks?.includes(exercise.block ?? -1));
-  // "3×8/jambe" with a 2-set variant becomes "2×8/jambe".
-  const sets = variant?.sets;
-  if (sets)
-    exercises = exercises.map((exercise) => ({ ...exercise, sets: exercise.sets.replace(/^\d+(?=×)/, String(sets)) }));
-  return { id, title: variant?.label ?? session.title, duration: session.duration, exercises };
+export function strengthFamily(id: string): string {
+  return id.replace(/-\d+$/, "");
 }

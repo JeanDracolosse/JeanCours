@@ -1,0 +1,739 @@
+# Séances de renfo, écrites à la main, communes à toutes les saisons (voir app/data/README.md).
+# Une version par période (A-1, A-2, A-3…) : le numéro après le tiret fait les onglets de la page Renfo.
+seances:
+  A-1:
+    titre: Séance A · Force
+    duree: 50 min
+    echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+    exercices:
+      - nom: Fente sur place (split squat)
+        series: 3×8/jambe
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 10-18 kg
+        consignes:
+          - Grand pas, genou arrière qui descend vers le sol
+          - Buste droit, genou avant dans l'axe du pied
+        progression: 2×8-10 → 2×16-20 kg
+      - nom: Step-down lent
+        enchaine: true
+        series: 3×8
+        tempo: Descente 3 s
+        repos: pendant le repos
+        charge: Sans charge
+        consignes:
+          - Debout sur une marche de 20-30 cm
+          - Effleure le sol avec le talon opposé
+        progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+      - nom: Soulevé de terre roumain
+        series: 3×10
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Genoux légèrement fléchis et fixes
+          - Hanches vers l'arrière, dos neutre
+        progression: 2×15 → 2×22 kg, puis 1 jambe
+      - nom: Releveurs du pied
+        enchaine: true
+        series: 3×15
+        tempo: Retour 2 s
+        repos: pendant le repos
+        charge: Élastique
+        consignes:
+          - Assis, élastique autour du dessus du pied
+      - nom: Pont fessier
+        series: 3×12
+        tempo: Pause 2 s en haut
+        repos: 60 s
+        charge: 1 haltère de 15-30 kg sur les hanches
+        consignes:
+          - Sur le dos, pieds à plat, monte les hanches
+        progression: 15 → 30 kg, puis 1 jambe
+      - nom: Mollets sur une jambe
+        series: 3×12
+        tempo: Monte 2 s, descends 3 s
+        repos: 60 s
+        charge: 1 haltère de 10-20 kg
+        consignes:
+          - Sur une marche, talon sous le niveau en bas
+        progression: PDC +10 → +25 kg
+      - nom: Pompes
+        series: 3×max -2
+        tempo: Descente 2 s
+        repos: 60 s
+        charge: Poids du corps
+        consignes:
+          - Corps gainé, poitrine à un poing du sol
+        progression: 3×max → descente 3 s → pieds hauts
+      - nom: Rowing inversé aux barres
+        enchaine: true
+        series: 3×8-10
+        tempo: Pause 1 s en haut
+        repos: 60 s
+        charge: Poids du corps, pieds au sol
+        consignes:
+          - Allongé sous les barres, une main sur chaque barre
+          - Corps gainé, tire la poitrine vers les barres
+        progression: Sol → banc → pause 2 s
+  B-1:
+    titre: Séance B · Volume & stabilité
+    duree: 45 min
+    echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+    exercices:
+      - nom: Développé couché haltères
+        series: 3×10-12
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Omoplates serrées, coudes à 45°
+          - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+        progression: 8-12 reps, puis +1-2 kg
+      - nom: Rowing un bras
+        enchaine: true
+        series: 3×12
+        tempo: Pause 1 s en haut
+        repos: enchaîné
+        charge: 16-24 kg
+        consignes:
+          - Main et genou sur le banc, tire le coude vers la hanche
+        progression: 8-12 reps, puis +2 kg
+      - nom: Développé militaire
+        series: 3×10
+        tempo: Contrôlé
+        repos: 90 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Assis ou debout, abdos serrés, sans cambrer
+        progression: 8-12 reps, puis +1 kg
+      - nom: Face pull élastique
+        enchaine: true
+        series: 3×15
+        tempo: Pause 1 s
+        repos: enchaîné
+        charge: Élastique accroché en hauteur
+        consignes:
+          - Tire vers le front, coudes hauts
+      - nom: Curl haltères
+        series: 3×10
+        tempo: Descente 2 s
+        repos: 60 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Coudes collés au corps
+        progression: 8-12 reps, puis +1 kg
+      - nom: Pompes profondes (barres couchées)
+        enchaine: true
+        series: 3×max -2
+        tempo: Descente 3 s
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+        progression: Descente 3 s → pieds hauts
+      - nom: Squat sur une jambe vers le banc
+        series: 3×6/jambe
+        tempo: Descente 3 s
+        repos: 60 s
+        charge: Poids du corps
+        consignes:
+          - Version légère de la séance A
+        progression: PDC → 1 haltère 10-20 kg
+      - nom: Équilibre sur la demi-sphère
+        series: 3×30-45 s/pied
+        tempo: Statique
+        repos: enchaîné
+        charge: Pieds nus
+        consignes:
+          - Genou souple, bassin de niveau
+          - "Fév-avril : yeux fermés"
+      - nom: Planche Copenhague
+        series: 3×15-25 s/côté
+        tempo: Statique
+        repos: 45 s
+        charge: Poids du corps
+        consignes:
+          - Genou du dessus sur le banc, hanches alignées
+      - nom: Mollets genoux fléchis
+        series: 3×15
+        tempo: Monte 2 s, descends 2 s
+        repos: 45 s
+        charge: 2 × 15-22 kg posés sur les genoux
+        consignes:
+          - Assis, pointes sur un livre épais
+        progression: 2×15 → 2×22 kg
+  mixte-1:
+    titre: Mixte léger
+    duree: 30 min
+    echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+    exercices:
+      - nom: Fente sur place
+        series: 2×8/jambe
+        tempo: Contrôlé
+        repos: 1 min
+        charge: 2 × 8-10 kg
+        consignes:
+          - Amplitude confortable
+      - nom: Step-down lent
+        series: 2×8
+        tempo: Descente 3 s
+        repos: 1 min
+        charge: Sans charge
+        consignes:
+          - Genou dans l'axe
+        progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+      - nom: Releveurs du pied
+        series: 2×15
+        tempo: Retour 2 s
+        repos: 1 min
+        charge: Élastique
+        consignes:
+          - Tibias
+      - nom: Pompes
+        series: 2×10
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Poids du corps
+        consignes:
+          - Corps gainé
+        progression: 3×max → descente 3 s → pieds hauts
+      - nom: Rowing inversé aux barres
+        series: 2×8
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Pieds au sol
+        consignes:
+          - Sans forcer
+        progression: Sol → banc → pause 2 s
+      - nom: Équilibre sur la demi-sphère
+        series: 2×30 s/pied
+        tempo: Statique
+        repos: 1 min
+        charge: Pieds nus
+        consignes:
+          - Genou souple
+  A-2:
+    titre: Séance A · Force
+    duree: 50 min
+    echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+    exercices:
+      - nom: Sauts pogo + squat jumps
+        series: 2×20 pogo · 3×5 squat jumps
+        tempo: Explosif
+        repos: 60 s
+        charge: Poids du corps, sol souple
+        consignes:
+          - "Pogo : petits rebonds chevilles raides"
+          - "Squat jump : demi-squat puis saut vertical, réception souple"
+      - nom: Squat bulgare (pied arrière surélevé)
+        series: 4×6/jambe
+        tempo: Descente 3 s, pause 1 s
+        repos: 2 min
+        charge: 2 × 15-22 kg
+        consignes:
+          - Pied arrière sur le banc
+          - Au-delà de ~22 kg par main, c'est le tempo lent qui fait la difficulté
+        progression: 2×10 → 2×20-22 kg, puis tempo lent
+      - nom: Step-down lent
+        enchaine: true
+        series: 3×8
+        tempo: Descente 3 s
+        repos: pendant le repos
+        charge: 2 × 5-10 kg
+        consignes:
+          - Effleure le sol avec le talon opposé
+        progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+      - nom: Soulevé de terre sur une jambe
+        series: 3×8/jambe
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Jambe d'appui légèrement fléchie, l'autre part en arrière
+          - Bassin de face, dos plat
+        progression: 2×10 → 2×20 kg
+      - nom: Releveurs du pied
+        enchaine: true
+        series: 3×20
+        tempo: Retour 2 s
+        repos: pendant le repos
+        charge: Élastique
+        consignes:
+          - Ramène la pointe vers toi
+      - nom: Step-up sur le banc
+        series: 3×6/jambe
+        tempo: Contrôlé
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Toute la plante sur le banc
+          - Monte sans pousser avec la jambe au sol
+        progression: 2×8 → 2×18 kg
+      - nom: Mollets sur une jambe
+        series: 3×10 + pause 2 s en haut
+        tempo: Monte 2 s, descends 3 s
+        repos: 60 s
+        charge: 1 haltère de 15-25 kg
+        consignes:
+          - Pause en haut, puis ajoute des disques
+        progression: PDC +10 → +25 kg
+      - nom: Dips aux barres
+        series: 3×6-10
+        tempo: Descente 2 s
+        repos: 90 s
+        charge: Poids du corps
+        consignes:
+          - Buste légèrement penché, descends jusqu'à 90° aux coudes
+        progression: Aidé → PDC → 3×10 → +5 kg
+      - nom: Rowing inversé aux barres
+        enchaine: true
+        series: 3×8-10
+        tempo: Pause 1 s en haut
+        repos: 60 s
+        charge: Pieds sur le banc
+        consignes:
+          - Corps gainé, tire la poitrine vers les barres
+        progression: Sol → banc → pause 2 s
+  B-2:
+    titre: Séance B · Volume & stabilité
+    duree: 45 min
+    echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+    exercices:
+      - nom: Développé couché haltères
+        series: 3×10-12
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Omoplates serrées, coudes à 45°
+          - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+        progression: 8-12 reps, puis +1-2 kg
+      - nom: Rowing un bras
+        enchaine: true
+        series: 3×12
+        tempo: Pause 1 s en haut
+        repos: enchaîné
+        charge: 16-24 kg
+        consignes:
+          - Main et genou sur le banc, tire le coude vers la hanche
+        progression: 8-12 reps, puis +2 kg
+      - nom: Développé militaire
+        series: 3×10
+        tempo: Contrôlé
+        repos: 90 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Assis ou debout, abdos serrés, sans cambrer
+        progression: 8-12 reps, puis +1 kg
+      - nom: Face pull élastique
+        enchaine: true
+        series: 3×15
+        tempo: Pause 1 s
+        repos: enchaîné
+        charge: Élastique accroché en hauteur
+        consignes:
+          - Tire vers le front, coudes hauts
+      - nom: Curl haltères
+        series: 3×10
+        tempo: Descente 2 s
+        repos: 60 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Coudes collés au corps
+        progression: 8-12 reps, puis +1 kg
+      - nom: Pompes profondes (barres couchées)
+        enchaine: true
+        series: 3×max -2
+        tempo: Descente 3 s
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+        progression: Descente 3 s → pieds hauts
+      - nom: Squat sur une jambe vers le banc
+        series: 3×6/jambe
+        tempo: Descente 3 s
+        repos: 60 s
+        charge: Poids du corps
+        consignes:
+          - Version légère de la séance A
+        progression: PDC → 1 haltère 10-20 kg
+      - nom: Équilibre sur la demi-sphère
+        series: 3×30-45 s/pied
+        tempo: Statique
+        repos: enchaîné
+        charge: Pieds nus
+        consignes:
+          - Genou souple, bassin de niveau
+          - "Fév-avril : yeux fermés"
+      - nom: Planche Copenhague
+        series: 3×15-25 s/côté
+        tempo: Statique
+        repos: 45 s
+        charge: Poids du corps
+        consignes:
+          - Genou du dessus sur le banc, hanches alignées
+      - nom: Mollets genoux fléchis
+        series: 3×15
+        tempo: Monte 2 s, descends 2 s
+        repos: 45 s
+        charge: 2 × 15-22 kg posés sur les genoux
+        consignes:
+          - Assis, pointes sur un livre épais
+        progression: 2×15 → 2×22 kg
+  mixte-2:
+    titre: Mixte léger
+    duree: 30 min
+    echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+    exercices:
+      - nom: Fente sur place
+        series: 2×8/jambe
+        tempo: Contrôlé
+        repos: 1 min
+        charge: 2 × 8-10 kg
+        consignes:
+          - Amplitude confortable
+      - nom: Step-down lent
+        series: 2×8
+        tempo: Descente 3 s
+        repos: 1 min
+        charge: Sans charge
+        consignes:
+          - Genou dans l'axe
+        progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+      - nom: Releveurs du pied
+        series: 2×15
+        tempo: Retour 2 s
+        repos: 1 min
+        charge: Élastique
+        consignes:
+          - Tibias
+      - nom: Pompes
+        series: 2×10
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Poids du corps
+        consignes:
+          - Corps gainé
+        progression: 3×max → descente 3 s → pieds hauts
+      - nom: Rowing inversé aux barres
+        series: 2×8
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Pieds au sol
+        consignes:
+          - Sans forcer
+        progression: Sol → banc → pause 2 s
+      - nom: Équilibre sur la demi-sphère
+        series: 2×30 s/pied
+        tempo: Statique
+        repos: 1 min
+        charge: Pieds nus
+        consignes:
+          - Genou souple
+  A-3:
+    titre: Séance A · Force
+    duree: 50 min
+    echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+    exercices:
+      - nom: Squat sauté
+        series: 3×5
+        tempo: Explosif
+        repos: 90 s
+        charge: Poids du corps
+        consignes:
+          - Quart de squat, saute le plus haut possible
+          - Réception souple et silencieuse, genoux dans l'axe, stabilise 1 s
+      - nom: Squat sur une jambe vers le banc
+        series: 3×6/jambe
+        tempo: Descente 3 s
+        repos: 2 min
+        charge: Sans charge, puis 1 haltère de 10-20 kg tenu devant
+        consignes:
+          - Assieds-toi sur le banc sur une jambe et relève-toi
+          - Genou dans l'axe, l'autre jambe tendue devant
+        progression: PDC → 1 haltère 10-20 kg
+      - nom: Fente arrière
+        series: 3×6/jambe
+        tempo: Descente 2 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Grand pas en arrière, genou arrière vers le sol
+          - Pousse dans le talon avant pour revenir
+        progression: 2×14 → 2×20 kg
+      - nom: Mollets sur une jambe
+        series: 3×10
+        tempo: Monte 2 s, descends 3 s
+        repos: 60 s
+        charge: 1 haltère de 15-25 kg
+        consignes:
+          - Entretien
+        progression: PDC +10 → +25 kg
+      - nom: Dips aux barres
+        series: 3×8-10
+        tempo: Descente 2 s
+        repos: 90 s
+        charge: Poids du corps
+        consignes:
+          - Entretien
+        progression: Aidé → PDC → 3×10 → +5 kg
+      - nom: Rowing inversé aux barres
+        enchaine: true
+        series: 3×10
+        tempo: Pause 1 s en haut
+        repos: 60 s
+        charge: Pieds sur le banc
+        consignes:
+          - Entretien
+        progression: Sol → banc → pause 2 s
+  B-3:
+    titre: Séance B · Volume & stabilité
+    duree: 45 min
+    echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+    exercices:
+      - nom: Développé couché haltères
+        series: 3×10-12
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Omoplates serrées, coudes à 45°
+          - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+        progression: 8-12 reps, puis +1-2 kg
+      - nom: Rowing un bras
+        enchaine: true
+        series: 3×12
+        tempo: Pause 1 s en haut
+        repos: enchaîné
+        charge: 16-24 kg
+        consignes:
+          - Main et genou sur le banc, tire le coude vers la hanche
+        progression: 8-12 reps, puis +2 kg
+      - nom: Développé militaire
+        series: 3×10
+        tempo: Contrôlé
+        repos: 90 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Assis ou debout, abdos serrés, sans cambrer
+        progression: 8-12 reps, puis +1 kg
+      - nom: Face pull élastique
+        enchaine: true
+        series: 3×15
+        tempo: Pause 1 s
+        repos: enchaîné
+        charge: Élastique accroché en hauteur
+        consignes:
+          - Tire vers le front, coudes hauts
+      - nom: Curl haltères
+        series: 3×10
+        tempo: Descente 2 s
+        repos: 60 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Coudes collés au corps
+        progression: 8-12 reps, puis +1 kg
+      - nom: Pompes profondes (barres couchées)
+        enchaine: true
+        series: 3×max -2
+        tempo: Descente 3 s
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+        progression: Descente 3 s → pieds hauts
+      - nom: Squat sur une jambe vers le banc
+        series: 3×6/jambe
+        tempo: Descente 3 s
+        repos: 60 s
+        charge: Poids du corps
+        consignes:
+          - Version légère de la séance A
+        progression: PDC → 1 haltère 10-20 kg
+      - nom: Équilibre sur la demi-sphère
+        series: 3×30-45 s/pied
+        tempo: Statique
+        repos: enchaîné
+        charge: Pieds nus
+        consignes:
+          - Genou souple, bassin de niveau
+          - "Fév-avril : yeux fermés"
+      - nom: Planche Copenhague
+        series: 3×15-25 s/côté
+        tempo: Statique
+        repos: 45 s
+        charge: Poids du corps
+        consignes:
+          - Genou du dessus sur le banc, hanches alignées
+      - nom: Mollets genoux fléchis
+        series: 3×15
+        tempo: Monte 2 s, descends 2 s
+        repos: 45 s
+        charge: 2 × 15-22 kg posés sur les genoux
+        consignes:
+          - Assis, pointes sur un livre épais
+        progression: 2×15 → 2×22 kg
+  mixte-3:
+    titre: Mixte léger
+    duree: 30 min
+    echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
+    exercices:
+      - nom: Fente sur place
+        series: 2×8/jambe
+        tempo: Contrôlé
+        repos: 1 min
+        charge: 2 × 8-10 kg
+        consignes:
+          - Amplitude confortable
+      - nom: Step-down lent
+        series: 2×8
+        tempo: Descente 3 s
+        repos: 1 min
+        charge: Sans charge
+        consignes:
+          - Genou dans l'axe
+        progression: 0 → 2×5 → 2×10 kg, puis marche + haute
+      - nom: Releveurs du pied
+        series: 2×15
+        tempo: Retour 2 s
+        repos: 1 min
+        charge: Élastique
+        consignes:
+          - Tibias
+      - nom: Pompes
+        series: 2×10
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Poids du corps
+        consignes:
+          - Corps gainé
+        progression: 3×max → descente 3 s → pieds hauts
+      - nom: Rowing inversé aux barres
+        series: 2×8
+        tempo: Contrôlé
+        repos: 1 min
+        charge: Pieds au sol
+        consignes:
+          - Sans forcer
+        progression: Sol → banc → pause 2 s
+      - nom: Équilibre sur la demi-sphère
+        series: 2×30 s/pied
+        tempo: Statique
+        repos: 1 min
+        charge: Pieds nus
+        consignes:
+          - Genou souple
+  B_haut-3:
+    titre: Séance B, haut du corps seulement
+    duree: 45 min
+    echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
+    exercices:
+      - nom: Développé couché haltères
+        series: 3×10-12
+        tempo: Descente 3 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Omoplates serrées, coudes à 45°
+          - Monte les répétitions puis ralentis la descente avant d'ajouter des disques
+        progression: 8-12 reps, puis +1-2 kg
+      - nom: Rowing un bras
+        enchaine: true
+        series: 3×12
+        tempo: Pause 1 s en haut
+        repos: enchaîné
+        charge: 16-24 kg
+        consignes:
+          - Main et genou sur le banc, tire le coude vers la hanche
+        progression: 8-12 reps, puis +2 kg
+      - nom: Développé militaire
+        series: 3×10
+        tempo: Contrôlé
+        repos: 90 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Assis ou debout, abdos serrés, sans cambrer
+        progression: 8-12 reps, puis +1 kg
+      - nom: Face pull élastique
+        enchaine: true
+        series: 3×15
+        tempo: Pause 1 s
+        repos: enchaîné
+        charge: Élastique accroché en hauteur
+        consignes:
+          - Tire vers le front, coudes hauts
+      - nom: Curl haltères
+        series: 3×10
+        tempo: Descente 2 s
+        repos: 60 s
+        charge: 2 × 8-12 kg
+        consignes:
+          - Coudes collés au corps
+        progression: 8-12 reps, puis +1 kg
+      - nom: Pompes profondes (barres couchées)
+        enchaine: true
+        series: 3×max -2
+        tempo: Descente 3 s
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Mains sur les barres posées au sol, poitrine sous le niveau des mains
+        progression: Descente 3 s → pieds hauts
+  A_legere-3:
+    titre: Séance A de la phase, 2 séries, la dernière avant le jour J
+    duree: 50 min
+    echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
+    exercices:
+      - nom: Squat sauté
+        series: 2×5
+        tempo: Explosif
+        repos: 90 s
+        charge: Poids du corps
+        consignes:
+          - Quart de squat, saute le plus haut possible
+          - Réception souple et silencieuse, genoux dans l'axe, stabilise 1 s
+      - nom: Squat sur une jambe vers le banc
+        series: 2×6/jambe
+        tempo: Descente 3 s
+        repos: 2 min
+        charge: Sans charge, puis 1 haltère de 10-20 kg tenu devant
+        consignes:
+          - Assieds-toi sur le banc sur une jambe et relève-toi
+          - Genou dans l'axe, l'autre jambe tendue devant
+        progression: PDC → 1 haltère 10-20 kg
+      - nom: Fente arrière
+        series: 2×6/jambe
+        tempo: Descente 2 s
+        repos: 90 s
+        charge: 2 × 15-22 kg
+        consignes:
+          - Grand pas en arrière, genou arrière vers le sol
+          - Pousse dans le talon avant pour revenir
+        progression: 2×14 → 2×20 kg
+      - nom: Mollets sur une jambe
+        series: 2×10
+        tempo: Monte 2 s, descends 3 s
+        repos: 60 s
+        charge: 1 haltère de 15-25 kg
+        consignes:
+          - Entretien
+        progression: PDC +10 → +25 kg
+      - nom: Dips aux barres
+        series: 2×8-10
+        tempo: Descente 2 s
+        repos: 90 s
+        charge: Poids du corps
+        consignes:
+          - Entretien
+        progression: Aidé → PDC → 3×10 → +5 kg
+      - nom: Rowing inversé aux barres
+        enchaine: true
+        series: 2×10
+        tempo: Pause 1 s en haut
+        repos: 60 s
+        charge: Pieds sur le banc
+        consignes:
+          - Entretien
+        progression: Sol → banc → pause 2 s
