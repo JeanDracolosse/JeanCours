@@ -1,8 +1,9 @@
 // Page frame shared by the week and season pages: header with arrows, deferred parts of the loader data.
 import React, { Suspense } from "react";
 import { Await, Link, useAsyncError } from "react-router";
-import { ActionIcon, Flex, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Badge, Flex, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft, ArrowRight } from "tabler-icons-react";
+import { planProgress } from "~/utils/plan";
 
 type Arrow = { label: string; to: string | null };
 
@@ -21,22 +22,24 @@ function ArrowLink({ arrow, children }: { arrow: Arrow; children: React.ReactNod
 }
 
 /**
- * Page title between a previous and a next arrow, the accented part after the prefix, an optional line under it.
+ * Page title between a previous and a next arrow, with the plan badges under it (« S14 / 32 », « J-129 »).
  * @param props.next `to: null` disables the arrow.
+ * @param props.year The season's race year, @param props.day the day the badges are for.
  */
 export function PageHeader({
-  prefix,
-  accent,
+  title,
   previous,
   next,
-  children,
+  year,
+  day,
 }: {
-  prefix: string;
-  accent: React.ReactNode;
+  title: React.ReactNode;
   previous: Arrow;
   next: Arrow;
-  children?: React.ReactNode;
+  year: number | null;
+  day: string;
 }) {
+  const progress = year === null ? null : planProgress(year, day);
   return (
     <Group gap={16} wrap="nowrap">
       <ArrowLink arrow={previous}>
@@ -44,12 +47,22 @@ export function PageHeader({
       </ArrowLink>
       <Stack gap={8} align="center" style={{ flex: 1, minWidth: 0 }}>
         <Title order={1} fz={{ base: 24, sm: 32 }} ta="center">
-          {prefix}{" "}
-          <Text span c="var(--jc-accent)" inherit>
-            {accent}
-          </Text>
+          {title}
         </Title>
-        {children}
+        {progress && (
+          <Group gap={8} justify="center">
+            {progress.week && (
+              <Badge variant="light" size="lg">
+                S{progress.week} / {progress.weeks}
+              </Badge>
+            )}
+            {progress.days >= 0 && (
+              <Badge variant="light" size="lg">
+                J-{progress.days}
+              </Badge>
+            )}
+          </Group>
+        )}
       </Stack>
       <ArrowLink arrow={next}>
         <ArrowRight size={22} />

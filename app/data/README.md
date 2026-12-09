@@ -33,7 +33,6 @@ phases:
 | `heures`, `dplus` | Volume de course prévu |
 | `seances` | Une séance `type: qualite` et une `type: longue`, chacune avec son `label` |
 | `renfo` | Séances de `renfo.yaml`, en liste : `[A-1, B-1]`, `[mixte-1]`, `[B_haut-3]`. Absent : pas de renfo |
-| `choc` | `true` pour une semaine choc : seules les alertes rouges s'affichent |
 
 Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : « 2h15 · 700 D+ » ou « Back-to-back 2h15 + 1h15 ».
 

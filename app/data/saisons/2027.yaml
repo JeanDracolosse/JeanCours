@@ -197,7 +197,6 @@ phases:
           - type: longue
             label: 9h · 3000 D+ · descente ciblée 30'
         renfo: [B_haut-3]
-        choc: true
       - heures: 6
         dplus: 1800
         seances:
@@ -214,7 +213,6 @@ phases:
           - type: longue
             label: Back-to-back 8h + 3h
         renfo: [B_haut-3]
-        choc: true
       - heures: 5.5
         dplus: 1500
         seances:
@@ -239,7 +237,6 @@ phases:
           - type: longue
             label: 10-12h nuit + jour · 4000 D+
         renfo: [B_haut-3]
-        choc: true
       - heures: 6
         dplus: 2000
         seances:

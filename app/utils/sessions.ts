@@ -13,6 +13,18 @@ export type SessionItem = { kind: SessionKind; text: string; to?: string };
  */
 export const renfoPath = (id: string) => `/renfo?version=${strengthVersion(id) ?? 0}#renfo-${id}`;
 
+/**
+ * Hours and D+ written in a long run's label: every « 2h15 » adds up (back-to-back), « 700 D+ » is the elevation.
+ * @example longRunAmount("2h15 · 700 D+") → { hours: 2.25, dplus: 700 }
+ */
+export function longRunAmount(label: string): { hours: number; dplus: number } {
+  const hours = [...label.matchAll(/(\d+)h(\d{2})?/g)].reduce(
+    (total, [, h, m]) => total + Number(h) + Number(m ?? 0) / 60,
+    0
+  );
+  return { hours, dplus: Number(label.match(/(\d+)\s*D\+/)?.[1] ?? 0) };
+}
+
 // Sessions done together.
 export type SessionBlock = { items: SessionItem[] };
 

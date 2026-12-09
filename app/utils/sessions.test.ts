@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { planFor } from "./plan";
-import { renfoPath, weekBlocks } from "./sessions";
+import { longRunAmount, renfoPath, weekBlocks } from "./sessions";
+
+describe("longRunAmount", () => {
+  it.each([
+    ["2h15 · 700 D+", { hours: 2.25, dplus: 700 }],
+    ["Back-to-back 8h + 3h", { hours: 11, dplus: 0 }],
+    ["6h de nuit (départ 1 h) · 2500 D+", { hours: 6, dplus: 2500 }],
+    ["9h · 3000 D+ · descente ciblée 30'", { hours: 9, dplus: 3000 }],
+  ])("whenLongRunAmount_thenReadsHoursAndElevationOf %s", (label, expected) => {
+    // Given
+    const text = label;
+
+    // When
+    const amount = longRunAmount(text);
+
+    // Then
+    expect(amount).toEqual(expected);
+  });
+});
 
 const planWeek = (number: number) => planFor(2027)!.weeks[number - 1];
 

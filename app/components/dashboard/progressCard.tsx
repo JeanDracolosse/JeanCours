@@ -1,12 +1,11 @@
 import React from "react";
-import { Box, Group, Stack, Text } from "@mantine/core";
+import { Box, Group, Progress, Stack, Text } from "@mantine/core";
 import { Card } from "./ui";
 
 const percent = (ratio: number) => `${(Math.min(1, Math.max(0, ratio)) * 100).toFixed(1)}%`;
 
 /**
- * A total done against a target, with a progress bar. `planned` (0-1) adds a « prévu » tick; without `ratio` there is no
- * bar.
+ * A total done against the plan's target, with a progress bar. `planned` (0-1) adds the « prévu à date » tick.
  */
 export function ProgressCard({
   label,
@@ -14,69 +13,51 @@ export function ProgressCard({
   target,
   ratio,
   planned,
-  big,
 }: {
   label: string;
-  done: string;
-  target?: string;
-  ratio?: number;
+  done: React.ReactNode;
+  target: React.ReactNode;
+  ratio: number;
   planned?: number;
-  big?: boolean;
 }) {
   return (
     <Card>
       <Stack gap={8}>
         <Group justify="space-between" align="baseline" gap={8} wrap="nowrap">
-          <Text fz={13} fw={600} c="dimmed">
+          <Text fw={600} c="dimmed">
             {label}
           </Text>
-          <Text fz={big ? 22 : 18} fw={700} style={{ whiteSpace: "nowrap" }}>
+          <Text fz={20} fw={700} style={{ whiteSpace: "nowrap" }}>
             {done}{" "}
-            {target && (
-              <Text span fz={13} fw={500} c="dimmed">
-                {target}
-              </Text>
-            )}
+            <Text span fz="sm" c="dimmed">
+              / {target}
+            </Text>
           </Text>
         </Group>
-        {ratio !== undefined && (
-          <Box>
-            <Box pos="relative" h={12}>
+        <Box pos="relative">
+          <Progress value={Math.min(100, Math.max(0, ratio * 100))} />
+          {planned !== undefined && (
+            <>
               <Box
                 pos="absolute"
-                left={0}
-                right={0}
-                top={3}
-                h={6}
-                bg="var(--jc-zone-gray)"
-                style={{ borderRadius: 3, overflow: "hidden" }}
+                top={-3}
+                w={2}
+                h={14}
+                bg="var(--mantine-color-text)"
+                style={{ left: percent(planned), marginLeft: -1 }}
+              />
+              <Text
+                span
+                fz={11}
+                c="dimmed"
+                mt={4}
+                style={{ display: "inline-block", marginLeft: percent(planned), transform: "translateX(-50%)" }}
               >
-                <Box h={6} bg="var(--jc-accent)" style={{ width: percent(ratio) }} />
-              </Box>
-              {planned !== undefined && (
-                <Box
-                  pos="absolute"
-                  top={0}
-                  w={2}
-                  h={12}
-                  bg="var(--mantine-color-text)"
-                  style={{ left: percent(planned), marginLeft: -1 }}
-                />
-              )}
-            </Box>
-            {planned !== undefined && (
-              <Box pos="relative" h={14} fz={11} c="dimmed">
-                <Box
-                  component="span"
-                  pos="absolute"
-                  style={{ left: percent(planned), transform: "translateX(-50%)", whiteSpace: "nowrap" }}
-                >
-                  prévu
-                </Box>
-              </Box>
-            )}
-          </Box>
-        )}
+                prévu
+              </Text>
+            </>
+          )}
+        </Box>
       </Stack>
     </Card>
   );

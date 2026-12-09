@@ -47,7 +47,7 @@ const seasonFile = (fields: Partial<SeasonFile> = {}): SeasonFile => ({
         }),
       ],
     },
-    { nom: "Affûtage", semaines: [week({ renfo: undefined, choc: true })] },
+    { nom: "Affûtage", semaines: [week({ renfo: undefined })] },
   ],
   ...fields,
 });
@@ -188,7 +188,7 @@ describe("toSeasonPlan", () => {
     expect(types).toEqual(["R", "T", "R", "", ""]);
   });
 
-  it("whenToSeasonPlan_thenStrengthAndChocAreKept", () => {
+  it("whenToSeasonPlan_thenStrengthIsKept", () => {
     // Given
     const file = seasonFile();
 
@@ -197,7 +197,6 @@ describe("toSeasonPlan", () => {
 
     // Then
     expect(weeks.map((entry) => entry.strength)).toEqual([["A-1"], ["mixte-1"], []]);
-    expect(weeks.map((entry) => entry.exceptional)).toEqual([false, false, true]);
   });
 
   it("whenToSeasonPlan_thenRaceOutsideTheLastWeekThrows", () => {

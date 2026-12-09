@@ -55,17 +55,16 @@ export function daysToRace(raceDay: string, today: string): number {
 }
 
 /**
- * The plan line under a page title: « S14 / 32 · J-130 ».
+ * Where a day stands in its season's plan, for the page badges.
  * @param year The season's race year.
- * @param day The day the line is for, YYYY-MM-DD.
- * @returns null when the season has no plan, or the day is neither in it nor before its race.
+ * @param day YYYY-MM-DD.
+ * @returns null without a plan; `week` is undefined outside the plan's weeks, `days` negative after the race.
  */
-export function planLine(year: number, day: string): string | null {
+export function planProgress(year: number, day: string): { week?: number; weeks: number; days: number } | null {
   const plan = planFor(year);
   if (!plan) return null;
   const week = plan.weeks.find((entry) => entry.start <= day && day <= entry.end)?.week;
-  const days = daysToRace(plan.raceDay, day);
-  return [week && `S${week} / ${plan.weeks.length}`, days >= 0 && `J-${days}`].filter(Boolean).join(" · ") || null;
+  return { week, weeks: plan.weeks.length, days: daysToRace(plan.raceDay, day) };
 }
 
 // Today in UTC, as YYYY-MM-DD.

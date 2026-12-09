@@ -1,6 +1,30 @@
 // Also run before every build (npm "prebuild"): a mistake in a season file stops the deploy.
 import { describe, expect, it } from "vitest";
-import { planFor, PLANS, RENFO } from "./plan";
+import { planFor, planProgress, PLANS, RENFO } from "./plan";
+
+describe("planProgress", () => {
+  it("whenPlanProgress_thenWeekNumberWeekCountAndDaysToRace", () => {
+    // Given
+    const day = "2026-12-07";
+
+    // When
+    const progress = planProgress(2027, day);
+
+    // Then
+    expect(progress).toEqual({ week: 1, weeks: 32, days: 221 });
+  });
+
+  it("whenPlanProgress_thenNothingWithoutAPlan", () => {
+    // Given
+    const year = 2001;
+
+    // When
+    const progress = planProgress(year, "2001-03-01");
+
+    // Then
+    expect(progress).toBeNull();
+  });
+});
 
 describe("PLANS", () => {
   it("whenPlansLoad_thenEverySeasonFileIsValid", () => {

@@ -113,7 +113,6 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
         quality_session: quality,
         long_description: label("longue"),
         strength,
-        exceptional: week.choc === true,
       };
     });
   const last = weeks[weeks.length - 1];

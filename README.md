@@ -1,87 +1,25 @@
-# Welcome to React Router!
+# Jean Cours
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Training dashboard: the season plan against what was done, and the load alerts of every week. React Router v7 (SSR), Mantine and `@mantine/charts`, deployed on Vercel.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+The front only displays. Every metric, alert level, threshold and formatted value comes from the backend's two routes, `/dashboard/week` and `/dashboard/season` ([jean-cours-backend](https://jean-cours-backend.vercel.app/docs)). The season plans are hand-written YAML files in [app/data/](app/data/README.md).
 
-## Features
+## Pages
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- **Semaine** (`/weekCharts/:year/:week`): the active alerts, the plan's sessions with a « Reste » card, then one card per metric with its graph.
+- **Saison** (`/charts/:year?`): the active alerts of the current week, the plan totals, planned vs. done hours per week, then the metric cards with one value per week.
+- **Renfo** (`/renfo`): the strength sessions.
 
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+## Getting started
 
 ```bash
+cp .env.example .env   # BACKEND_URL
 npm install
+npm run dev            # http://localhost:5173
 ```
 
-### Development
-
-Start the development server with HMR:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
+`npm test` (Vitest, no backend call), `npm run typecheck`, `npm run lint`, `npm run build`. The build first checks the season files.
 
 ## Deployment
 
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Vercel builds `main` (`vercelPreset()` in `react-router.config.ts`). The only environment variable is `BACKEND_URL`; the alert thresholds are set on the backend.

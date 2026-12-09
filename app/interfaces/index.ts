@@ -1,17 +1,61 @@
-// API types (see the backend Swagger at /docs)
+// API types: the backend's /dashboard/* routes (Swagger at /docs). The backend computes, judges and formats; `display`
+// texts are shown as they come.
 
-// Weekly sums are 0 for weeks without runs, weekly averages are null.
-export type MetricValue = number | null;
+export type DateRange = { from: string; to: string };
 
-export type DataSeriesType = Record<string, MetricValue[]>;
+export type Level = "ok" | "orange" | "red";
 
-// One value per run; startTimeLocal is always included.
-export type ActivityMetricsType = DataSeriesType & { startTimeLocal: string[] };
+// An alert line of a graph, in the unit of the series.
+export type ThresholdLine = { value: number; display: string; level: Level };
 
-export type DateRange = { from?: string; to?: string };
+// The dotted reference line (« moy. », « max », « lun. »); all null when none.
+export type Reference = { value: number | null; display: string | null; label: string | null };
 
-// Daily hrTSS, fitness (CTL), fatigue (ATL) and form (TSB, from the day before).
-export type TrainingLoadDaysType = { date: string[]; tss: number[]; ctl: number[]; atl: number[]; tsb: number[] };
+export type SeriesPart = { value: number; display: string };
+
+export type SeriesPoint = {
+  // A day (week page, day metrics) or the Monday of a week.
+  x: string;
+  value: number | null;
+  display: string | null;
+  level: Level | null;
+  // zones only: Z1 to Z5.
+  parts?: SeriesPart[] | null;
+};
+
+export type MetricGroup = "Charge" | "Fatigue" | "Semaine" | "Intensité";
+
+export type Metric = {
+  id: string;
+  group: MetricGroup;
+  label: string;
+  subtitle: string | null;
+  value: number | null;
+  display: string | null;
+  // Set for the 10 alerts and vfc only.
+  level: Level | null;
+  thresholds: ThresholdLine[];
+  reference: Reference;
+  series: SeriesPoint[];
+};
+
+export type Total = { value: number; display: string };
+
+export type WeekDashboard = {
+  monday: string;
+  days: string[];
+  status: "ok" | "vigilance" | "stop";
+  totals: { hours: Total; dplus: Total };
+  metrics: Metric[];
+};
+
+export type SeasonDashboard = {
+  weeks: string[];
+  // Aligned with weeks.
+  hours: Total[];
+  dplus: Total[];
+  metrics: Metric[];
+};
 
 // Hand-written season files, as parsed: app/data/saisons/*.yaml (keys in French).
 export type SeasonFileSession = { type: "qualite" | "longue"; label: string };
@@ -23,7 +67,6 @@ export type SeasonFileWeek = {
   seances: SeasonFileSession[];
   // Strength session ids of the season's renfo; missing means none.
   renfo?: string[];
-  choc?: boolean;
 };
 
 export type RenfoFileExercise = {
@@ -89,8 +132,6 @@ export type PlanWeek = {
   long_description: string;
   // Strength session ids of the season's renfo.
   strength: string[];
-  // Shock week: only red alerts show.
-  exceptional: boolean;
 };
 
 export type SeasonPlan = {

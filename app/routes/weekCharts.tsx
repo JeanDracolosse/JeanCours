@@ -1,123 +1,100 @@
-import React from "react";
+import React, { useState } from "react";
 import { useLoaderData } from "react-router";
-import { Group, SimpleGrid, Stack, Text } from "@mantine/core";
-import { WeekAlerts } from "~/components/dashboard/alertCards";
+import { NumberFormatter, SimpleGrid, Stack, Text } from "@mantine/core";
+import { ActiveAlerts } from "~/components/dashboard/activeAlerts";
+import { MetricSections } from "~/components/dashboard/metricCard";
 import { AsyncError, Deferred, PageHeader, PageLoader } from "~/components/dashboard/page";
 import { ProgressCard } from "~/components/dashboard/progressCard";
 import { SessionBlocks } from "~/components/dashboard/sessionBlocks";
-import { SectionLabel, StatusPill } from "~/components/dashboard/ui";
-import { type Alert, type AlertLevel, alertsByWeek, readThresholds, weekStatus, type WeekStatus } from "~/utils/alerts";
-import { formatHoursMinutes, formatMeters as meters, monthDate } from "~/utils/formatters";
+import { Card, SectionLabel } from "~/components/dashboard/ui";
+import type { PlanWeek, WeekDashboard } from "~/interfaces";
+import { remaining } from "~/utils/dashboard";
+import { formatHoursMinutes } from "~/utils/hours";
 import { addDays, isoWeekRange, weekChartsPath } from "~/utils/isoWeek";
-import { getWeekFacts } from "~/utils/mongo";
-import { planLine, planWeekFor, todayUtc } from "~/utils/plan";
-import { weekBlocks } from "~/utils/sessions";
+import { getWeekDashboard } from "~/utils/mongo";
+import { planWeekFor, todayUtc } from "~/utils/plan";
+import { longRunAmount, weekBlocks } from "~/utils/sessions";
 
-// Weeks of history before the shown one: the 6-week strips, their 4-week references and the light-week count.
-const HISTORY_WEEKS = 17;
-// Weeks before the shown one that need each run (longest run, rest days): the strips and their 4-week references.
-const RUNS_WEEKS = 9;
-const STRIP_WEEKS = 6;
-
-type WeekData = {
-  alerts: Alert[];
-  // Levels of each alert over the last 6 weeks, this one last.
-  history: Record<string, AlertLevel[]>;
-  status: WeekStatus;
-  hours: number;
-  elevation: number;
-};
+const monthDate = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
 
 export async function loader({ params }: { params: { year: string; week: string } }) {
-  const year = parseInt(params.year);
-  const week = parseInt(params.week);
-  const range = isoWeekRange(year, week);
+  const monday = isoWeekRange(parseInt(params.year), parseInt(params.week)).from;
   const today = todayUtc();
-  const thresholds = readThresholds(process.env);
-  const span = { from: addDays(range.from, -7 * HISTORY_WEEKS), to: range.to };
-  const runMondays = Array.from({ length: RUNS_WEEKS + 1 }, (_, i) => addDays(range.from, -7 * (RUNS_WEEKS - i)));
-
-  // One promise for the page.
-  const data: Promise<WeekData> = getWeekFacts(span, runMondays, today).then((facts) => {
-    const i = facts.findIndex((entry) => entry.monday === range.from);
-    if (i === -1) throw new Error("Semaine absente des données");
-    const byWeek = alertsByWeek(facts.slice(0, i + 1), thresholds);
-    const alerts = byWeek[i].alerts;
-    const strip = Array.from({ length: STRIP_WEEKS }, (_, k) => byWeek[i - STRIP_WEEKS + 1 + k]?.alerts);
-    const history = Object.fromEntries(
-      alerts.map((alert, a) => [alert.id, strip.map((weekly) => weekly?.[a].level ?? "ok")])
-    );
-    return { alerts, history, status: weekStatus(alerts), hours: facts[i].hours, elevation: facts[i].elevation };
-  });
-
-  return { data, plan: planWeekFor(range.from) ?? null, thresholds, today, monday: range.from };
+  // One promise for the page; a week still to come has no data.
+  const data: Promise<WeekDashboard | null> = monday <= today ? getWeekDashboard(monday) : Promise.resolve(null);
+  return { data, plan: planWeekFor(monday) ?? null, today, monday };
 }
 
 export const meta = ({ params }: { params: { year: string; week: string } }) => [
   { title: `Semaine du ${monthDate(isoWeekRange(parseInt(params.year), parseInt(params.week)).from)} · Jean Cours` },
 ];
 
+const Meters = ({ value }: { value: number }) => (
+  <NumberFormatter value={Math.round(value)} thousandSeparator=" " suffix=" m" />
+);
+
+/** The plan's totals against what is done, and the « Reste » card. */
+function PlanTotals({ plan, week, longDone }: { plan: PlanWeek; week: WeekDashboard | null; longDone: boolean }) {
+  const done = { hours: week?.totals.hours.value ?? 0, dplus: week?.totals.dplus.value ?? 0 };
+  const target = { hours: plan.run_hours, dplus: plan.elevation_gain_m };
+  const left = remaining(target, done, longDone ? longRunAmount(plan.long_description) : undefined);
+  return (
+    <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+      <Card>
+        <Text fw={600} c="dimmed">
+          Reste
+        </Text>
+        <Text fz={20} fw={700}>
+          {formatHoursMinutes(left.hours)} · <Meters value={left.dplus} />
+        </Text>
+      </Card>
+      <ProgressCard
+        label="Course"
+        done={week?.totals.hours.display ?? formatHoursMinutes(0)}
+        target={formatHoursMinutes(target.hours)}
+        ratio={target.hours > 0 ? done.hours / target.hours : 1}
+      />
+      <ProgressCard
+        label="D+"
+        done={week?.totals.dplus.display ?? <Meters value={0} />}
+        target={<Meters value={target.dplus} />}
+        ratio={target.dplus > 0 ? done.dplus / target.dplus : 1}
+      />
+    </SimpleGrid>
+  );
+}
+
 export default function WeekCharts() {
-  const { data, plan, thresholds, today, monday } = useLoaderData<typeof loader>();
-  // A week still to come has no data: no status, no alerts.
-  const started = monday <= today;
+  const { data, plan, today, monday } = useLoaderData<typeof loader>();
+  const [longDone, setLongDone] = useState(false);
   // Days to the race from today in the current week, from the Monday in any other.
-  const subtitle = plan ? planLine(plan.year, started && today <= addDays(monday, 6) ? today : monday) : null;
+  const badgeDay = monday <= today && today <= addDays(monday, 6) ? today : monday;
 
   return (
     <Stack gap={20}>
       <PageHeader
-        prefix="Semaine du"
-        accent={monthDate(monday)}
+        title={`Semaine du ${monthDate(monday)}`}
         previous={{ label: "Semaine précédente", to: weekChartsPath(addDays(monday, -7)) }}
         next={{ label: "Semaine suivante", to: weekChartsPath(addDays(monday, 7)) }}
-      >
-        <Group gap={12} justify="center">
-          {subtitle && (
-            <Text fz={14} c="dimmed">
-              {subtitle}
-            </Text>
-          )}
-          {started && <Deferred resolve={data}>{({ status }) => <StatusPill status={status} />}</Deferred>}
-        </Group>
-      </PageHeader>
-      {/* The plan's sessions need no backend data: only the totals and alerts wait for it. */}
+        year={plan?.year ?? null}
+        day={badgeDay}
+      />
+      <Deferred resolve={data}>{(week) => week && <ActiveAlerts metrics={week.metrics} />}</Deferred>
       {plan && (
         <>
           <SectionLabel>Séances</SectionLabel>
-          <SessionBlocks blocks={weekBlocks(plan)} />
-          <Deferred resolve={data}>
-            {({ hours, elevation }) => (
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={16}>
-                <ProgressCard
-                  label="Course"
-                  done={formatHoursMinutes(hours)}
-                  target={`/ ${formatHoursMinutes(plan.run_hours)}`}
-                  ratio={plan.run_hours > 0 ? hours / plan.run_hours : 1}
-                />
-                <ProgressCard
-                  label="D+"
-                  done={meters(elevation)}
-                  target={`/ ${meters(plan.elevation_gain_m)}`}
-                  ratio={plan.elevation_gain_m > 0 ? elevation / plan.elevation_gain_m : 1}
-                />
-              </SimpleGrid>
-            )}
-          </Deferred>
+          <SessionBlocks blocks={weekBlocks(plan)} longDone={longDone} onToggleLong={() => setLongDone(!longDone)} />
+          <Deferred resolve={data}>{(week) => <PlanTotals plan={plan} week={week} longDone={longDone} />}</Deferred>
         </>
       )}
-      {started && (
-        <>
-          <SectionLabel>Alertes</SectionLabel>
-          <Deferred
-            resolve={data}
-            fallback={PageLoader}
-            error={<AsyncError title="Impossible de charger les alertes de la semaine" />}
-          >
-            {({ alerts, history }) => <WeekAlerts alerts={alerts} history={history} thresholds={thresholds} />}
-          </Deferred>
-        </>
-      )}
+      <Deferred
+        resolve={data}
+        fallback={PageLoader}
+        error={<AsyncError title="Impossible de charger les données de la semaine" />}
+      >
+        {(week) => week && <MetricSections metrics={week.metrics} daily />}
+      </Deferred>
     </Stack>
   );
 }
