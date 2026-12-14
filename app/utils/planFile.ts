@@ -18,8 +18,8 @@ const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{
  */
 export function toStrengthLibrary(raw: RenfoFile | undefined, where: string): StrengthLibrary {
   check(!raw || !("variantes" in raw), where, "« variantes » n'existe plus : écrire chaque séance en entier");
-  const sessions = Object.entries(raw?.seances ?? {}).map(([id, session]) => {
-    const at = `${where}, renfo ${id}`;
+  const sessions = Object.entries(raw?.seances ?? {}).map(([name, session]) => {
+    const at = `${where}, renfo ${name}`;
     check(
       isObject(session) && session.titre && session.duree && Array.isArray(session.exercices),
       at,
@@ -46,7 +46,7 @@ export function toStrengthLibrary(raw: RenfoFile | undefined, where: string): St
         progression: exercise.progression ?? null,
       };
     });
-    return { id, title: session.titre, duration: session.duree, warmup: session.echauffement, exercises };
+    return { name, title: session.titre, duration: session.duree, warmup: session.echauffement, exercises };
   });
   return { sessions };
 }
@@ -78,7 +78,7 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
     )
   );
   check(!("renfo" in raw), where, "« renfo » n'est plus dans une saison : les séances vont dans app/data/renfo.yaml");
-  const sessionIds = renfo.sessions.map((session) => session.id);
+  const names = renfo.sessions.map((session) => session.name);
 
   const weeks: PlanWeek[] = raw.phases
     .flatMap((phase) => phase.semaines)
@@ -97,13 +97,16 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
       };
       for (const session of week.seances) {
         check(["qualite", "longue"].includes(session.type), at, `type de séance « ${session.type} » inconnu`);
+        check(session.type === "qualite" || !session.renfo, at, "« renfo » ne va que sur la séance « qualite »");
         if (session.nutrition === undefined) continue;
         check(session.type === "longue", at, "« nutrition » ne va que sur la séance « longue »");
         check(typeof session.nutrition === "string", at, "« nutrition » doit être un texte, comme « 60 g/h »");
       }
-      const strength = week.renfo ?? [];
-      check(Array.isArray(strength), at, "« renfo » doit être une liste, comme [A-1, B-1]");
-      for (const id of strength) check(sessionIds.includes(id), at, `séance de renfo « ${id} » inconnue`);
+      const strength = (list: string[] = []) => {
+        check(Array.isArray(list), at, "« renfo » doit être une liste, comme [Base A, Base B]");
+        for (const name of list) check(names.includes(name), at, `séance de renfo « ${name} » inconnue`);
+        return list;
+      };
       check(week.choc === undefined || typeof week.choc === "boolean", at, "« choc » doit être true ou false");
       const start = addDays(raw.debut, 7 * i);
       const quality = label("qualite");
@@ -118,7 +121,8 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
         quality_session: quality,
         long_description: label("longue"),
         long_nutrition: week.seances.find((session) => session.type === "longue")?.nutrition ?? null,
-        strength,
+        quality_strength: strength(week.seances.find((session) => session.type === "qualite")?.renfo),
+        strength: strength(week.renfo),
         shock: week.choc === true,
       };
     });
@@ -151,20 +155,4 @@ export function sortPlans(plans: SeasonPlan[]): SeasonPlan[] {
     check(plan.start > before.end, `Saison ${plan.year}`, `commence (${plan.start}) avant la fin de ${before.year}`);
   });
   return sorted;
-}
-
-/**
- * A strength session's version: « A-2 » → 2, « B_haut-3 » → 3.
- * @returns null without a version number.
- */
-export function strengthVersion(id: string): number | null {
-  const match = /-(\d+)$/.exec(id);
-  return match ? Number(match[1]) : null;
-}
-
-/**
- * A strength session without its version: « A-2 » → « A », « B_haut-3 » → « B_haut ».
- */
-export function strengthFamily(id: string): string {
-  return id.replace(/-\d+$/, "");
 }

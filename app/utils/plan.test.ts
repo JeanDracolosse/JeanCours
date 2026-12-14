@@ -44,10 +44,10 @@ describe("PLANS", () => {
     const library = RENFO;
 
     // When
-    const ids = library.sessions.map((session) => session.id);
+    const names = library.sessions.map((session) => session.name);
 
     // Then
-    expect(ids).toContain("A-1");
-    expect(ids).toContain("B_haut-3");
+    expect(names).toContain("Base A");
+    expect(names).toContain("Spécifique haut du corps");
   });
 });

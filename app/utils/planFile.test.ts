@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { RenfoFile, SeasonFile, SeasonFileWeek } from "~/interfaces";
-import { sortPlans, strengthFamily, strengthVersion, toSeasonPlan, toStrengthLibrary } from "./planFile";
+import { sortPlans, toSeasonPlan, toStrengthLibrary } from "./planFile";
 
 const renfoFile = (): RenfoFile => ({
   seances: {
-    "A-1": {
+    "Base A": {
       titre: "Séance A",
       duree: "≈ 50 min",
       exercices: [
@@ -13,7 +13,7 @@ const renfoFile = (): RenfoFile => ({
         { nom: "Pont", series: "3×12", repos: "60 s", consignes: ["Monte les hanches"] },
       ],
     },
-    "mixte-1": { titre: "Mixte", duree: "≈ 30 min", exercices: [{ nom: "Gainage", series: "2×30 s" }] },
+    "Base B": { titre: "Séance B", duree: "≈ 30 min", exercices: [{ nom: "Gainage", series: "2×30 s" }] },
   },
 });
 
@@ -24,7 +24,7 @@ const week = (fields: Partial<SeasonFileWeek> = {}): SeasonFileWeek => ({
     { type: "qualite", label: "R · 8×200 m" },
     { type: "longue", label: "2h" },
   ],
-  renfo: ["A-1"],
+  renfo: ["Base A"],
   ...fields,
 });
 
@@ -43,7 +43,7 @@ const seasonFile = (fields: Partial<SeasonFile> = {}): SeasonFile => ({
             { type: "longue", label: "3h" },
             { type: "qualite", label: "Footing facile" },
           ],
-          renfo: ["mixte-1"],
+          renfo: ["Base B"],
         }),
       ],
     },
@@ -76,7 +76,7 @@ describe("toStrengthLibrary", () => {
 
   it("whenToStrengthLibrary_thenVariantsThrow", () => {
     // Given
-    const file = { ...renfoFile(), variantes: { B_haut: { base: "B-1" } } };
+    const file = { ...renfoFile(), variantes: { B_haut: { base: "Base B" } } };
 
     // When
     const run = () => toStrengthLibrary(file, "test.yaml");
@@ -88,13 +88,13 @@ describe("toStrengthLibrary", () => {
   it("whenToStrengthLibrary_thenEmptyExerciseThrows", () => {
     // Given
     const file = renfoFile();
-    file.seances["A-1"].exercices.push(null as unknown as RenfoFile["seances"][string]["exercices"][number]);
+    file.seances["Base A"].exercices.push(null as unknown as RenfoFile["seances"][string]["exercices"][number]);
 
     // When
     const run = () => toStrengthLibrary(file, "test.yaml");
 
     // Then
-    expect(run).toThrow("test.yaml, renfo A-1, exercice n°4");
+    expect(run).toThrow("test.yaml, renfo Base A, exercice n°4");
   });
 
   it("whenToStrengthLibrary_thenNoRenfoGivesNoSession", () => {
@@ -106,32 +106,6 @@ describe("toStrengthLibrary", () => {
 
     // Then
     expect(result).toEqual({ sessions: [] });
-  });
-});
-
-describe("strengthVersion", () => {
-  it("whenStrengthVersion_thenNumberAfterTheDash", () => {
-    // Given
-    const ids = ["A-1", "B_haut-3", "gainage"];
-
-    // When
-    const versions = ids.map(strengthVersion);
-
-    // Then
-    expect(versions).toEqual([1, 3, null]);
-  });
-});
-
-describe("strengthFamily", () => {
-  it("whenStrengthFamily_thenIdWithoutVersion", () => {
-    // Given
-    const ids = ["A-1", "B_haut-3", "mixte-1"];
-
-    // When
-    const families = ids.map(strengthFamily);
-
-    // Then
-    expect(families).toEqual(["A", "B_haut", "mixte"]);
   });
 });
 
@@ -196,7 +170,40 @@ describe("toSeasonPlan", () => {
     const weeks = parse(file).weeks;
 
     // Then
-    expect(weeks.map((entry) => entry.strength)).toEqual([["A-1"], ["mixte-1"], []]);
+    expect(weeks.map((entry) => entry.strength)).toEqual([["Base A"], ["Base B"], []]);
+  });
+
+  it("whenToSeasonPlan_thenStrengthUnderTheQualitySessionGoesWithIt", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m", renfo: ["Base A"] },
+        { type: "longue", label: "2h" },
+      ],
+      renfo: ["Base B"],
+    });
+
+    // When
+    const week = parse(file).weeks[0];
+
+    // Then
+    expect([week.quality_strength, week.strength]).toEqual([["Base A"], ["Base B"]]);
+  });
+
+  it("whenToSeasonPlan_thenStrengthUnderTheLongRunThrows", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m" },
+        { type: "longue", label: "2h", renfo: ["Base A"] },
+      ],
+    });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : « renfo » ne va que sur la séance « qualite »");
   });
 
   it("whenToSeasonPlan_thenLongRunNutritionIsKept", () => {
@@ -304,13 +311,13 @@ describe("toSeasonPlan", () => {
 
   it("whenToSeasonPlan_thenUnknownStrengthSessionThrows", () => {
     // Given
-    const file = oneWeek({ renfo: ["A-1", "A-2"] });
+    const file = oneWeek({ renfo: ["Base A", "VMA A"] });
 
     // When
     const run = () => parse(file);
 
     // Then
-    expect(run).toThrow("test.yaml, S1 : séance de renfo « A-2 » inconnue");
+    expect(run).toThrow("test.yaml, S1 : séance de renfo « VMA A » inconnue");
   });
 
   it("whenToSeasonPlan_thenMissingLongRunThrows", () => {

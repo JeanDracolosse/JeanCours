@@ -1,7 +1,7 @@
 # Séances de renfo, écrites à la main, communes à toutes les saisons (voir app/data/README.md).
-# Une version par période (A-1, A-2, A-3…) : le numéro après le tiret fait les onglets de la page Renfo.
+# Une séance par moment de la saison, nommée par sa clé : les semaines la citent par ce nom.
 seances:
-  A-1:
+  Base A:
     titre: Séance A · Force
     duree: 50 min
     echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
@@ -76,7 +76,7 @@ seances:
           - Allongé sous les barres, une main sur chaque barre
           - Corps gainé, tire la poitrine vers les barres
         progression: Sol → banc → pause 2 s
-  B-1:
+  Base B:
     titre: Séance B · Volume & stabilité
     duree: 45 min
     echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
@@ -163,7 +163,7 @@ seances:
         consignes:
           - Assis, pointes sur un livre épais
         progression: 2×15 → 2×22 kg
-  mixte-1:
+  Base mixte:
     titre: Mixte léger
     duree: 30 min
     echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
@@ -213,7 +213,7 @@ seances:
         charge: Pieds nus
         consignes:
           - Genou souple
-  A-2:
+  VMA A:
     titre: Séance A · Force
     duree: 50 min
     echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
@@ -295,7 +295,7 @@ seances:
         consignes:
           - Corps gainé, tire la poitrine vers les barres
         progression: Sol → banc → pause 2 s
-  B-2:
+  VMA B:
     titre: Séance B · Volume & stabilité
     duree: 45 min
     echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
@@ -382,7 +382,7 @@ seances:
         consignes:
           - Assis, pointes sur un livre épais
         progression: 2×15 → 2×22 kg
-  mixte-2:
+  VMA mixte:
     titre: Mixte léger
     duree: 30 min
     echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
@@ -432,7 +432,7 @@ seances:
         charge: Pieds nus
         consignes:
           - Genou souple
-  A-3:
+  Spécifique A:
     titre: Séance A · Force
     duree: 50 min
     echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."
@@ -488,7 +488,7 @@ seances:
         consignes:
           - Entretien
         progression: Sol → banc → pause 2 s
-  B-3:
+  Spécifique B:
     titre: Séance B · Volume & stabilité
     duree: 45 min
     echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
@@ -575,7 +575,7 @@ seances:
         consignes:
           - Assis, pointes sur un livre épais
         progression: 2×15 → 2×22 kg
-  mixte-3:
+  Spécifique mixte:
     titre: Mixte léger
     duree: 30 min
     echauffement: 2 tours en circuit, 1 min de repos entre les exercices. Rien de lourd.
@@ -625,7 +625,7 @@ seances:
         charge: Pieds nus
         consignes:
           - Genou souple
-  B_haut-3:
+  Spécifique haut du corps:
     titre: Séance B, haut du corps seulement
     duree: 45 min
     echauffement: "Échauffement 5 min : rotations d'épaules, 10 pompes faciles, 15 tirages avec élastique. Le haut du corps d'abord, la stabilité ensuite."
@@ -681,7 +681,7 @@ seances:
         consignes:
           - Mains sur les barres posées au sol, poitrine sous le niveau des mains
         progression: Descente 3 s → pieds hauts
-  A_legere-3:
+  Affûtage A légère:
     titre: Séance A de la phase, 2 séries, la dernière avant le jour J
     duree: 50 min
     echauffement: "Échauffement 5 min : 10 squats sans charge, 10 ponts fessiers, pas latéraux avec élastique. Les exercices marqués d'un trait bleu s'enchaînent pendant le repos du précédent."

@@ -1,31 +1,19 @@
 import React from "react";
 import { Box, Divider, List, Stack, Table, Text, Title } from "@mantine/core";
 import { Card } from "~/components/dashboard/ui";
-import type { StrengthExercise } from "~/interfaces";
+import type { StrengthSession } from "~/interfaces";
 
 /**
- * One strength session: warm-up and its exercises.
- * @param props.id Anchor (`renfo-<id>`), so the week page can link to it.
+ * One strength session: its name, warm-up and exercises. The card's id lets the week page link to it.
  */
-export default function StrengthSessionCard({
-  id,
-  title,
-  duration,
-  warmup,
-  exercises,
-}: {
-  id: string;
-  title: string;
-  duration: string;
-  warmup?: string;
-  exercises: StrengthExercise[];
-}) {
+export default function StrengthSessionCard({ name, title, duration, warmup, exercises }: StrengthSession) {
   const detailed = exercises.some((exercise) => exercise.tempo || exercise.rest || exercise.load);
   return (
-    <Card id={`renfo-${id}`} px={20} py={18}>
+    <Card id={name} px={20} py={18}>
       <Title order={3} fz={20}>
-        {title}
+        {name}
       </Title>
+      <Text c="dimmed">{title}</Text>
       <Text c="dimmed">{duration}</Text>
       {warmup && <Text mt="xs">{warmup}</Text>}
       <Divider my="sm" />

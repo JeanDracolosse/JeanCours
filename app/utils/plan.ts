@@ -39,12 +39,6 @@ export function planWeekFor(date: string): PlanWeek | undefined {
 }
 
 /**
- * The plan in progress on a day, or else the next one.
- * @param day YYYY-MM-DD.
- */
-export const currentOrNextPlan = (day: string): SeasonPlan | undefined => PLANS.find((plan) => day <= plan.end);
-
-/**
  * Whole days from a day to a race.
  * @param raceDay The race, as YYYY-MM-DD.
  * @param today The day, as YYYY-MM-DD.

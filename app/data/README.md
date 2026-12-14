@@ -21,10 +21,11 @@ phases:
         seances:
           - type: qualite
             label: R · 8×200 m récup 200 m trot
+            renfo: [Base A] # le même soir
           - type: longue
             label: 2h15 · 700 D+
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B] # un autre jour
 ```
 
 ## Une semaine
@@ -33,7 +34,7 @@ phases:
 |---|---|
 | `heures`, `dplus` | Volume de course prévu |
 | `seances` | Une séance `type: qualite` et une `type: longue`, chacune avec son `label`. La `longue` peut avoir une `nutrition` (« 40 g/h »), affichée sous son label telle qu'écrite. Absente : rien n'est affiché |
-| `renfo` | Séances de `renfo.yaml`, en liste : `[A-1, B-1]`, `[mixte-1]`, `[B_haut-3]`. Absent : pas de renfo |
+| `renfo` | Séances de `renfo.yaml` par leur nom, en liste : `[Base B]`. Sous la séance `qualite` : faites le même soir. Au niveau de la semaine : un autre jour, chacune à part. Absent : pas de renfo |
 | `choc` | `true` pour une semaine de choc : ses alertes Heures et D+ affichent « prévu » au lieu d'orange ou rouge, tant que le fait ne dépasse pas le plan de plus de 10 %. Absent : semaine normale |
 
 Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : « 2h15 · 700 D+ » ou « Back-to-back 2h15 + 1h15 », sans la nutrition, qui va dans `nutrition`.
@@ -44,7 +45,7 @@ Toutes les séances dans `renfo.yaml`, communes à toutes les saisons :
 
 ```yaml
 seances:
-  A-1:
+  Base A:
     titre: Séance A · Force
     duree: 50 min
     exercices:
@@ -52,9 +53,9 @@ seances:
         series: 3×8/jambe
 ```
 
-- `seances.<id>` : `titre`, `duree`, `echauffement`, `exercices[]`. Une version par période : `A-1`, `A-2`, `A-3`. Le numéro après le tiret fait les onglets de la page Renfo, et les semaines de chaque onglet viennent des semaines qui l'utilisent.
+- `seances.<nom>` : la clé est le nom de la séance, affiché tel quel sur la page Renfo et dans les semaines. Une séance par moment de la saison (`Base A`, `VMA A`, `Spécifique A`…). Puis `titre`, `duree`, `echauffement`, `exercices[]`. La page Renfo les liste dans l'ordre du fichier.
 - Un exercice : `nom`, `series`, `tempo`, `repos`, `charge`, `consignes[]`, `progression`. `enchaine: true` quand il se fait pendant le repos du précédent : il partage son bloc.
-- Pas de variantes : une séance allégée s'écrit en entier, avec son propre id et sa version (`B_haut-3`, `A_legere-3`). Une séance dont l'id commence par `B` est affichée à part ; les autres vont avec la séance Daniels.
+- Pas de variantes : une séance allégée s'écrit en entier, sous son propre nom (`Affûtage A légère`).
 
 ## Écrire du YAML
 

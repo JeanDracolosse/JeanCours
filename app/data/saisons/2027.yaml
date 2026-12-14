@@ -12,86 +12,93 @@ phases:
         seances:
           - type: qualite
             label: R · 8×200 m récup 200 m trot
+            renfo: [Base A]
           - type: longue
             label: 2h15 · 700 D+
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 4
         dplus: 800
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Base mixte]
           - type: longue
             label: 1h30 · terrain roulant
-        renfo: [mixte-1]
       - heures: 5.5
         dplus: 1300
         seances:
           - type: qualite
             label: R · 8×200 m récup 200 m trot
+            renfo: [Base A]
           - type: longue
             label: 2h15 · 700 D+
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 6
         dplus: 1450
         seances:
           - type: qualite
             label: I · 4×800 m récup 2'
+            renfo: [Base A]
           - type: longue
             label: 2h30 · 800 D+
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 6.25
         dplus: 1500
         seances:
           - type: qualite
             label: T · 3×1,6 km récup 1'
+            renfo: [Base A]
           - type: longue
             label: 2h45 · 900 D+
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 4
         dplus: 1200
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Base mixte]
           - type: longue
             label: 1h45 · 500 D+
-        renfo: [mixte-1]
       - heures: 6.5
         dplus: 1600
         seances:
           - type: qualite
             label: R · 6×400 m récup 400 m trot
+            renfo: [Base A]
           - type: longue
             label: 2h45 · 1000 D+
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 6.75
         dplus: 1700
         seances:
           - type: qualite
             label: I · 5×800 m récup 2'
+            renfo: [Base A]
           - type: longue
             label: 3h · 1100 D+
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 6.75
         dplus: 1700
         seances:
           - type: qualite
             label: T · 2×3 km récup 2'
+            renfo: [Base A]
           - type: longue
             label: Back-to-back 2h15 + 1h15
             nutrition: 40 g/h
-        renfo: [A-1, B-1]
+        renfo: [Base B]
       - heures: 4.5
         dplus: 1350
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Base mixte]
           - type: longue
             label: 2h · 600 D+
-        renfo: [mixte-1]
   - nom: VMA (Daniels III)
     semaines:
       - heures: 7.25
@@ -99,70 +106,76 @@ phases:
         seances:
           - type: qualite
             label: R · 7×400 m récup 400 m trot
+            renfo: [VMA A]
           - type: longue
             label: 3h15 · 1200 D+ · 3×8' seuil en montée · descente 10'
             nutrition: 50 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 7.5
         dplus: 1950
         seances:
           - type: qualite
             label: I · 5×1000 m récup 3'
+            renfo: [VMA A]
           - type: longue
             label: Back-to-back 2h30 + 1h30
             nutrition: 50 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 7.25
         dplus: 1950
         seances:
           - type: qualite
             label: T · 4×1,6 km récup 1'
+            renfo: [VMA A]
           - type: longue
             label: Défi 10 km toutes les 6 h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 5
         dplus: 1600
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [VMA mixte]
           - type: longue
             label: 2h30 · 800 D+
-        renfo: [mixte-2]
       - heures: 8
         dplus: 2150
         seances:
           - type: qualite
             label: R · 10×300 m récup 300 m trot
+            renfo: [VMA A]
           - type: longue
             label: Back-to-back 2h45 + 1h30 · J1 5×3' en montée
             nutrition: 60 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 8
         dplus: 2250
         seances:
           - type: qualite
             label: I · 4×1200 m récup 3'
+            renfo: [VMA A]
           - type: longue
             label: 3h15 de nuit · 1300 D+ · descente ciblée 15'
             nutrition: 60 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 8
         dplus: 2250
         seances:
           - type: qualite
             label: T · 3×2 km récup 2'
+            renfo: [VMA A]
           - type: longue
             label: Back-to-back 3h + 1h30 · J1 30' tempo en montée
             nutrition: 60 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 5.5
         dplus: 1700
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [VMA mixte]
           - type: longue
             label: 2h30 · 900 D+
-        renfo: [mixte-2]
   - nom: Montée (Daniels IV)
     semaines:
       - heures: 8
@@ -170,27 +183,29 @@ phases:
         seances:
           - type: qualite
             label: R · 8×400 m récup 400 m trot
+            renfo: [VMA A]
           - type: longue
             label: 3h · 1400 D+ · 1 montée de 1000 m, 20' tempo à la fin
             nutrition: 70 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 8
         dplus: 2050
         seances:
           - type: qualite
             label: I · 5×1000 m récup 3'
+            renfo: [VMA A]
           - type: longue
             label: Rando-course 3h30 · 1600 D+ · bâtons
             nutrition: 70 g/h
-        renfo: [A-2, B-2]
+        renfo: [VMA B]
       - heures: 5.5
         dplus: 1600
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [VMA mixte]
           - type: longue
             label: 2h30 · 1000 D+
-        renfo: [mixte-2]
   - nom: Spécifique montagne
     semaines:
       - heures: 8
@@ -198,10 +213,11 @@ phases:
         seances:
           - type: qualite
             label: I · 4×1000 m récup 3'
+            renfo: [Spécifique A]
           - type: longue
             label: Back-to-back 3h30 + 2h · J1 de nuit, 40' tempo en montée
             nutrition: 70 g/h
-        renfo: [A-3, B-3]
+        renfo: [Spécifique B]
       - heures: 10
         dplus: 3500
         choc: true
@@ -211,15 +227,15 @@ phases:
           - type: longue
             label: 9h · 3000 D+ · descente ciblée 30'
             nutrition: 70 g/h
-        renfo: [B_haut-3]
+        renfo: [Spécifique haut du corps]
       - heures: 6
         dplus: 1800
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Spécifique mixte]
           - type: longue
             label: 3h · 1200 D+
-        renfo: [mixte-3]
       - heures: 12
         dplus: 5000
         choc: true
@@ -229,24 +245,25 @@ phases:
           - type: longue
             label: Back-to-back 8h + 3h
             nutrition: 80 g/h
-        renfo: [B_haut-3]
+        renfo: [Spécifique haut du corps]
       - heures: 5.5
         dplus: 1500
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Spécifique mixte]
           - type: longue
             label: 2h30 · 1000 D+
-        renfo: [mixte-3]
       - heures: 8
         dplus: 3400
         seances:
           - type: qualite
             label: R · 10×300 m récup 300 m trot
+            renfo: [Spécifique A]
           - type: longue
             label: 6h de nuit · 2500 D+
             nutrition: 80 g/h
-        renfo: [A-3, B-3]
+        renfo: [Spécifique B]
       - heures: 12
         dplus: 4500
         choc: true
@@ -256,15 +273,15 @@ phases:
           - type: longue
             label: 10-12h nuit + jour · 4000 D+
             nutrition: 80 g/h
-        renfo: [B_haut-3]
+        renfo: [Spécifique haut du corps]
       - heures: 6
         dplus: 2000
         seances:
           - type: qualite
             label: Footing facile + 6 LD
+            renfo: [Spécifique mixte]
           - type: longue
             label: 3h · 1200 D+
-        renfo: [mixte-3]
   - nom: Affûtage
     semaines:
       - heures: 6.5
@@ -272,18 +289,19 @@ phases:
         seances:
           - type: qualite
             label: T · 4×1 km récup 1'
+            renfo: [Affûtage A légère]
           - type: longue
             label: 4h · 1500 D+
             nutrition: 80 g/h
-        renfo: [A_legere-3, B_haut-3]
+        renfo: [Spécifique haut du corps]
       - heures: 5
         dplus: 1300
         seances:
           - type: qualite
             label: T · 3×5' récup 2'
+            renfo: [Spécifique mixte]
           - type: longue
             label: 2h · 800 D+
-        renfo: [mixte-3]
       - heures: 0
         dplus: 0
         seances:

@@ -59,15 +59,15 @@ export type SeasonDashboard = {
 };
 
 // Hand-written season files, as parsed: app/data/saisons/*.yaml (keys in French).
-// nutrition: long run only, as written (« 60 g/h »).
-export type SeasonFileSession = { type: "qualite" | "longue"; label: string; nutrition?: string };
+// nutrition: long run only, as written (« 60 g/h »). renfo: quality session only, the strength done the same evening.
+export type SeasonFileSession = { type: "qualite" | "longue"; label: string; nutrition?: string; renfo?: string[] };
 
 export type SeasonFileWeek = {
   heures: number;
   dplus: number;
   // One qualite and one longue.
   seances: SeasonFileSession[];
-  // Strength session ids of the season's renfo; missing means none.
+  // Strength session names from app/data/renfo.yaml, done on another day; missing means none.
   renfo?: string[];
   // Shock week: hours and D+ alerts show « prévu » while done stays near the plan.
   choc?: boolean;
@@ -86,6 +86,7 @@ export type RenfoFileExercise = {
 };
 
 export type RenfoFile = {
+  // Keyed by the session's name.
   seances: Record<string, { titre: string; duree: string; echauffement?: string; exercices: RenfoFileExercise[] }>;
 };
 
@@ -111,7 +112,7 @@ export type StrengthExercise = {
 };
 
 export type StrengthSession = {
-  id: string;
+  name: string;
   title: string;
   duration: string;
   warmup?: string;
@@ -136,7 +137,8 @@ export type PlanWeek = {
   long_description: string;
   // The long run's nutrition as written (« 60 g/h »), null when none.
   long_nutrition: string | null;
-  // Strength session ids of the season's renfo.
+  // Strength sessions of app/data/renfo.yaml, by name: with the quality session, and on another day.
+  quality_strength: string[];
   strength: string[];
   shock: boolean;
 };
