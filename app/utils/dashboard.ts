@@ -1,5 +1,5 @@
 // What the pages pick from the backend's metrics. No text is built here: labels and values keep their `display`.
-import type { Level, Metric, ThresholdLine } from "~/interfaces";
+import type { Level, Metric, PlanWeek, SeasonDashboard, ThresholdLine } from "~/interfaces";
 
 const RANK = { red: 0, orange: 1 } as const;
 
@@ -16,6 +16,22 @@ export const activeThreshold = (metric: Metric): ThresholdLine | undefined =>
     : metric.thresholds.find((line) => line.level === metric.level);
 
 export type Amount = { hours: number; dplus: number };
+
+export type WeekBar = { monday: string; planned: number | null; done: number | null };
+
+/**
+ * One bar pair per week of the season: every plan week, weeks to come included, and every week with data.
+ * @param done The backend's weeks and hours, null for a season still to come.
+ */
+export function weekBars(
+  plan: Pick<PlanWeek, "start" | "run_hours">[],
+  done: Pick<SeasonDashboard, "weeks" | "hours"> | null
+): WeekBar[] {
+  const planned = new Map(plan.map((week) => [week.start, week.run_hours]));
+  const hours = new Map(done?.weeks.map((monday, i) => [monday, done.hours[i].value]));
+  const mondays = [...new Set([...hours.keys(), ...planned.keys()])].sort();
+  return mondays.map((monday) => ({ monday, planned: planned.get(monday) ?? null, done: hours.get(monday) ?? null }));
+}
 
 // How far over a shock week's plan its hours and D+ may go and stay « prévu ».
 export const SHOCK_MARGIN = 0.1;

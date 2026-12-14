@@ -8,7 +8,7 @@ import { AsyncError, Deferred, PageHeader, PageLoader } from "~/components/dashb
 import { ProgressCard } from "~/components/dashboard/progressCard";
 import { Card, SectionLabel } from "~/components/dashboard/ui";
 import type { SeasonDashboard, SeasonPlan } from "~/interfaces";
-import { withShockWeeks } from "~/utils/dashboard";
+import { weekBars, withShockWeeks } from "~/utils/dashboard";
 import { formatHoursMinutes } from "~/utils/hours";
 import { addDays, weekChartsPath } from "~/utils/isoWeek";
 import { getSeasonDashboard } from "~/utils/mongo";
@@ -93,14 +93,11 @@ function Totals({ plan, season, today }: { plan: SeasonPlan; season: SeasonDashb
 }
 
 /** Planned and done hours, one pair of bars per week; phases and the current week as vertical lines. */
-function Weeks({ plan, season, today }: { plan?: SeasonPlan; season: SeasonDashboard; today: string }) {
+function Weeks({ plan, season, today }: { plan?: SeasonPlan; season: SeasonDashboard | null; today: string }) {
   const navigate = useNavigate();
-  const planned = new Map(plan?.weeks.map((w) => [w.start, w.run_hours]));
-  const data = season.weeks.map((monday, i) => ({
-    monday,
-    Prévu: planned.get(monday) ?? null,
-    Fait: season.hours[i].value,
-  }));
+  // Every plan week, weeks to come included.
+  const bars = weekBars(plan?.weeks ?? [], season);
+  const data = bars.map((bar) => ({ monday: bar.monday, Prévu: bar.planned, Fait: bar.done }));
   const lines: ChartReferenceLineProps[] = [];
   let first = 0;
   plan?.phases.forEach((phase, i) => {
@@ -109,7 +106,7 @@ function Weeks({ plan, season, today }: { plan?: SeasonPlan; season: SeasonDashb
       lines.push({ x: plan.weeks[first].start, label: phase.name, color: "gray.6", strokeDasharray: "4 4" });
     first += phase.weeks;
   });
-  const current = season.weeks.find((monday) => monday <= today && today <= addDays(monday, 6));
+  const current = bars.find((bar) => bar.monday <= today && today <= addDays(bar.monday, 6))?.monday;
   if (current) lines.push({ x: current, color: "dark.4" });
   const series = [...(plan ? [{ name: "Prévu", color: "gray.4" }] : []), { name: "Fait", color: "primaryColor.6" }];
   return (
@@ -151,7 +148,16 @@ export default function SeasonCharts() {
         error={<AsyncError title="Impossible de charger les données de la saison" />}
       >
         {(season) => {
-          if (!season) return null;
+          // A season still to come has no data: its plan alone.
+          if (!season)
+            return (
+              plan && (
+                <>
+                  <SectionLabel>Semaines</SectionLabel>
+                  <Weeks plan={plan} season={null} today={today} />
+                </>
+              )
+            );
           const metrics = shownMetrics(season, plan, today);
           return (
             <>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Level, Metric } from "~/interfaces";
-import { activeAlerts, activeThreshold, remaining, withShockWeeks } from "./dashboard";
+import { activeAlerts, activeThreshold, remaining, weekBars, withShockWeeks } from "./dashboard";
 
 const metric = (id: string, level: Level | null): Metric => ({
   id,
@@ -79,6 +79,59 @@ describe("remaining", () => {
 
     // Then
     expect(left).toEqual({ hours: 1.25, dplus: 0 });
+  });
+});
+
+describe("weekBars", () => {
+  it("whenWeekBars_thenWeeksToComeKeepTheirPlan", () => {
+    // Given
+    const plan = [
+      { start: "2026-12-07", run_hours: 6 },
+      { start: "2026-12-14", run_hours: 4 },
+      { start: "2026-12-21", run_hours: 5.5 },
+    ];
+    const done = {
+      weeks: ["2026-12-07", "2026-12-14"],
+      hours: [
+        { value: 6.2, display: "6 h 12" },
+        { value: 1, display: "1 h" },
+      ],
+    };
+
+    // When
+    const bars = weekBars(plan, done);
+
+    // Then
+    expect(bars).toEqual([
+      { monday: "2026-12-07", planned: 6, done: 6.2 },
+      { monday: "2026-12-14", planned: 4, done: 1 },
+      { monday: "2026-12-21", planned: 5.5, done: null },
+    ]);
+  });
+
+  it("whenWeekBars_thenWeeksOutsideThePlanHaveNoPlan", () => {
+    // Given
+    const done = { weeks: ["2026-11-30"], hours: [{ value: 3, display: "3 h" }] };
+
+    // When
+    const bars = weekBars([{ start: "2026-12-07", run_hours: 6 }], done);
+
+    // Then
+    expect(bars).toEqual([
+      { monday: "2026-11-30", planned: null, done: 3 },
+      { monday: "2026-12-07", planned: 6, done: null },
+    ]);
+  });
+
+  it("whenWeekBars_thenSeasonToComeShowsOnlyThePlan", () => {
+    // Given
+    const plan = [{ start: "2027-12-06", run_hours: 6 }];
+
+    // When
+    const bars = weekBars(plan, null);
+
+    // Then
+    expect(bars).toEqual([{ monday: "2027-12-06", planned: 6, done: null }]);
   });
 });
 
