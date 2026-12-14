@@ -95,11 +95,16 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
         check(found.length === 1 && found[0].label, at, `« seances » doit avoir une séance « ${type} » avec un label`);
         return String(found[0].label);
       };
-      for (const session of week.seances)
+      for (const session of week.seances) {
         check(["qualite", "longue"].includes(session.type), at, `type de séance « ${session.type} » inconnu`);
+        if (session.nutrition === undefined) continue;
+        check(session.type === "longue", at, "« nutrition » ne va que sur la séance « longue »");
+        check(typeof session.nutrition === "string", at, "« nutrition » doit être un texte, comme « 60 g/h »");
+      }
       const strength = week.renfo ?? [];
       check(Array.isArray(strength), at, "« renfo » doit être une liste, comme [A-1, B-1]");
       for (const id of strength) check(sessionIds.includes(id), at, `séance de renfo « ${id} » inconnue`);
+      check(week.choc === undefined || typeof week.choc === "boolean", at, "« choc » doit être true ou false");
       const start = addDays(raw.debut, 7 * i);
       const quality = label("qualite");
       return {
@@ -112,7 +117,9 @@ export function toSeasonPlan(raw: SeasonFile, where: string, renfo: StrengthLibr
         quality_type: qualityType(quality),
         quality_session: quality,
         long_description: label("longue"),
+        long_nutrition: week.seances.find((session) => session.type === "longue")?.nutrition ?? null,
         strength,
+        shock: week.choc === true,
       };
     });
   const last = weeks[weeks.length - 1];

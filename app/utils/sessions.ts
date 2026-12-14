@@ -4,8 +4,8 @@ import { strengthFamily, strengthVersion } from "./planFile";
 
 export type SessionKind = "daniels" | "renfo" | "longue" | "footing";
 
-// `to`: where the session is written out in full (strength sessions only).
-export type SessionItem = { kind: SessionKind; text: string; to?: string };
+// `to`: where the session is written out in full (strength sessions only). `detail`: the long run's nutrition.
+export type SessionItem = { kind: SessionKind; text: string; to?: string; detail?: string };
 
 /**
  * A strength session on the renfo page: its version's tab, scrolled to its card.
@@ -44,6 +44,14 @@ export function weekBlocks(week: PlanWeek): SessionBlock[] {
       items: [{ kind: week.quality_type ? "daniels" : "footing", text: week.quality_session }, ...evening],
     },
     ...separate.map((item) => ({ items: [item] })),
-    { items: [{ kind: "longue" as const, text: week.long_description }] },
+    {
+      items: [
+        {
+          kind: "longue" as const,
+          text: week.long_description,
+          ...(week.long_nutrition && { detail: week.long_nutrition }),
+        },
+      ],
+    },
   ];
 }

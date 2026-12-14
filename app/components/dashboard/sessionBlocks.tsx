@@ -47,6 +47,7 @@ export function SessionBlocks({
                       {item.text}
                     </Text>
                   )}
+                  {item.detail && <Text c="dimmed">{item.detail}</Text>}
                 </Stack>
               ))}
             </Stack>

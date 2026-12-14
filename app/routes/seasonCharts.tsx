@@ -8,6 +8,7 @@ import { AsyncError, Deferred, PageHeader, PageLoader } from "~/components/dashb
 import { ProgressCard } from "~/components/dashboard/progressCard";
 import { Card, SectionLabel } from "~/components/dashboard/ui";
 import type { SeasonDashboard, SeasonPlan } from "~/interfaces";
+import { withShockWeeks } from "~/utils/dashboard";
 import { formatHoursMinutes } from "~/utils/hours";
 import { addDays, weekChartsPath } from "~/utils/isoWeek";
 import { getSeasonDashboard } from "~/utils/mongo";
@@ -41,6 +42,19 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 
 const shortDate = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The season's metrics, hours and D+ « prévu » in shock weeks that stay near their plan. */
+function shownMetrics(season: SeasonDashboard, plan: SeasonPlan | undefined, today: string) {
+  const plans = new Map(
+    plan?.weeks.filter((w) => w.shock).map((w) => [w.start, { hours: w.run_hours, dplus: w.elevation_gain_m }])
+  );
+  const done = new Map(
+    season.weeks.map((monday, i) => [monday, { hours: season.hours[i].value, dplus: season.dplus[i].value }])
+  );
+  // The cards show the last week started by today.
+  const shown = season.weeks.filter((monday) => monday <= today).at(-1) ?? season.weeks[0];
+  return withShockWeeks(season.metrics, plans, done, shown);
+}
 
 const Meters = ({ value }: { value: number }) => (
   <NumberFormatter value={Math.round(value)} thousandSeparator=" " suffix=" m" />
@@ -136,10 +150,12 @@ export default function SeasonCharts() {
         fallback={PageLoader}
         error={<AsyncError title="Impossible de charger les données de la saison" />}
       >
-        {(season) =>
-          season && (
+        {(season) => {
+          if (!season) return null;
+          const metrics = shownMetrics(season, plan, today);
+          return (
             <>
-              <ActiveAlerts metrics={season.metrics} />
+              <ActiveAlerts metrics={metrics} />
               {plan && (
                 <>
                   <SectionLabel>Total</SectionLabel>
@@ -148,10 +164,10 @@ export default function SeasonCharts() {
               )}
               <SectionLabel>Semaines</SectionLabel>
               <Weeks plan={plan} season={season} today={today} />
-              <MetricSections metrics={season.metrics} daily={false} />
+              <MetricSections metrics={metrics} daily={false} />
             </>
-          )
-        }
+          );
+        }}
       </Deferred>
     </Stack>
   );

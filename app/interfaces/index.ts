@@ -3,7 +3,8 @@
 
 export type DateRange = { from: string; to: string };
 
-export type Level = "ok" | "orange" | "red";
+// « planned » never comes from the backend: the front puts it on a shock week's hours and D+ (withShockWeeks).
+export type Level = "ok" | "orange" | "red" | "planned";
 
 // An alert line of a graph, in the unit of the series.
 export type ThresholdLine = { value: number; display: string; level: Level };
@@ -58,7 +59,8 @@ export type SeasonDashboard = {
 };
 
 // Hand-written season files, as parsed: app/data/saisons/*.yaml (keys in French).
-export type SeasonFileSession = { type: "qualite" | "longue"; label: string };
+// nutrition: long run only, as written (« 60 g/h »).
+export type SeasonFileSession = { type: "qualite" | "longue"; label: string; nutrition?: string };
 
 export type SeasonFileWeek = {
   heures: number;
@@ -67,6 +69,8 @@ export type SeasonFileWeek = {
   seances: SeasonFileSession[];
   // Strength session ids of the season's renfo; missing means none.
   renfo?: string[];
+  // Shock week: hours and D+ alerts show « prévu » while done stays near the plan.
+  choc?: boolean;
 };
 
 export type RenfoFileExercise = {
@@ -130,8 +134,11 @@ export type PlanWeek = {
   quality_type: string;
   quality_session: string;
   long_description: string;
+  // The long run's nutrition as written (« 60 g/h »), null when none.
+  long_nutrition: string | null;
   // Strength session ids of the season's renfo.
   strength: string[];
+  shock: boolean;
 };
 
 export type SeasonPlan = {

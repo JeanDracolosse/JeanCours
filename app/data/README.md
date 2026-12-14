@@ -1,6 +1,6 @@
 # Plans de saison
 
-Écrits à la main, un fichier par saison dans `saisons/<année>.yaml` (l'année est celle de la course), lus par `app/utils/plan.ts`. Tous restent chargés : les saisons passées gardent leur plan. Chaque fichier contient ses semaines ; les séances de renfo, communes à toutes les saisons, sont dans `renfo.yaml`. Les fichiers ne gardent que ce que le site affiche : pas d'allures, pas de nutrition, pas de types de semaine.
+Écrits à la main, un fichier par saison dans `saisons/<année>.yaml` (l'année est celle de la course), lus par `app/utils/plan.ts`. Tous restent chargés : les saisons passées gardent leur plan. Chaque fichier contient ses semaines ; les séances de renfo, communes à toutes les saisons, sont dans `renfo.yaml`. Les fichiers ne gardent que ce que le site affiche : pas d'allures, pas de lieux, pas de types de semaine (seul `choc` marque une semaine).
 
 Une erreur (champ manquant, séance inconnue, semaine en trop, nom de fichier qui n'est pas l'année de `jour_j`…) fait échouer `npm test` et `npm run build` (qui lance d'abord `app/utils/plan.test.ts`) avec le fichier et la semaine en cause.
 
@@ -23,6 +23,7 @@ phases:
             label: R · 8×200 m récup 200 m trot
           - type: longue
             label: 2h15 · 700 D+
+            nutrition: 40 g/h
         renfo: [A-1, B-1]
 ```
 
@@ -31,10 +32,11 @@ phases:
 | Clé | Contenu |
 |---|---|
 | `heures`, `dplus` | Volume de course prévu |
-| `seances` | Une séance `type: qualite` et une `type: longue`, chacune avec son `label` |
+| `seances` | Une séance `type: qualite` et une `type: longue`, chacune avec son `label`. La `longue` peut avoir une `nutrition` (« 40 g/h »), affichée sous son label telle qu'écrite. Absente : rien n'est affiché |
 | `renfo` | Séances de `renfo.yaml`, en liste : `[A-1, B-1]`, `[mixte-1]`, `[B_haut-3]`. Absent : pas de renfo |
+| `choc` | `true` pour une semaine de choc : ses alertes Heures et D+ affichent « prévu » au lieu d'orange ou rouge, tant que le fait ne dépasse pas le plan de plus de 10 %. Absent : semaine normale |
 
-Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : « 2h15 · 700 D+ » ou « Back-to-back 2h15 + 1h15 ».
+Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : « 2h15 · 700 D+ » ou « Back-to-back 2h15 + 1h15 », sans la nutrition, qui va dans `nutrition`.
 
 ## Renfo
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Level, Metric } from "~/interfaces";
-import { activeAlerts, activeThreshold, remaining } from "./dashboard";
+import { activeAlerts, activeThreshold, remaining, withShockWeeks } from "./dashboard";
 
 const metric = (id: string, level: Level | null): Metric => ({
   id,
@@ -79,5 +79,59 @@ describe("remaining", () => {
 
     // Then
     expect(left).toEqual({ hours: 1.25, dplus: 0 });
+  });
+});
+
+describe("withShockWeeks", () => {
+  const MONDAY = "2027-05-10";
+  const plans = new Map([[MONDAY, { hours: 10, dplus: 3000 }]]);
+  const point = (x: string, level: Level | null) => ({ x, value: 1, display: "1", level });
+
+  it("whenWithShockWeeks_thenAlertWithinPlanIsPlanned", () => {
+    // Given
+    const metrics = [metric("hours", "red"), metric("dplus", "orange"), metric("tsb", "red")];
+    const done = new Map([[MONDAY, { hours: 11, dplus: 3300 }]]);
+
+    // When
+    const shown = withShockWeeks(metrics, plans, done, MONDAY);
+
+    // Then
+    expect(shown.map((entry) => entry.level)).toEqual(["planned", "planned", "red"]);
+  });
+
+  it("whenWithShockWeeks_thenAlertOver10PercentAbovePlanStays", () => {
+    // Given
+    const metrics = [metric("hours", "red"), metric("dplus", "orange")];
+    const done = new Map([[MONDAY, { hours: 11.5, dplus: 3000 }]]);
+
+    // When
+    const shown = withShockWeeks(metrics, plans, done, MONDAY);
+
+    // Then
+    expect(shown.map((entry) => entry.level)).toEqual(["red", "planned"]);
+  });
+
+  it("whenWithShockWeeks_thenOtherWeeksKeepTheirLevel", () => {
+    // Given
+    const metrics = [metric("hours", "red")];
+    const done = new Map([["2027-05-17", { hours: 10, dplus: 3000 }]]);
+
+    // When
+    const shown = withShockWeeks(metrics, plans, done, "2027-05-17");
+
+    // Then
+    expect(shown[0].level).toBe("red");
+  });
+
+  it("whenWithShockWeeks_thenSeriesPointsOfShockWeeksArePlanned", () => {
+    // Given
+    const hours = { ...metric("hours", "ok"), series: [point("2027-05-03", "orange"), point(MONDAY, "orange")] };
+    const done = new Map([[MONDAY, { hours: 10, dplus: 3000 }]]);
+
+    // When
+    const [shown] = withShockWeeks([hours], plans, done, "2027-05-17");
+
+    // Then
+    expect(shown.series.map((entry) => entry.level)).toEqual(["orange", "planned"]);
   });
 });

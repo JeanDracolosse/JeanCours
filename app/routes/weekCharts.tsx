@@ -8,7 +8,7 @@ import { ProgressCard } from "~/components/dashboard/progressCard";
 import { SessionBlocks } from "~/components/dashboard/sessionBlocks";
 import { Card, SectionLabel } from "~/components/dashboard/ui";
 import type { PlanWeek, WeekDashboard } from "~/interfaces";
-import { remaining } from "~/utils/dashboard";
+import { remaining, withShockWeeks } from "~/utils/dashboard";
 import { formatHoursMinutes } from "~/utils/hours";
 import { addDays, isoWeekRange, weekChartsPath } from "~/utils/isoWeek";
 import { getWeekDashboard } from "~/utils/mongo";
@@ -29,6 +29,15 @@ export async function loader({ params }: { params: { year: string; week: string 
 export const meta = ({ params }: { params: { year: string; week: string } }) => [
   { title: `Semaine du ${monthDate(isoWeekRange(parseInt(params.year), parseInt(params.week)).from)} · Jean Cours` },
 ];
+
+/** The week's metrics, hours and D+ « prévu » in a shock week that stays near its plan. */
+const shownMetrics = (week: WeekDashboard, plan: PlanWeek | null, monday: string) =>
+  withShockWeeks(
+    week.metrics,
+    new Map(plan?.shock ? [[monday, { hours: plan.run_hours, dplus: plan.elevation_gain_m }]] : []),
+    new Map([[monday, { hours: week.totals.hours.value, dplus: week.totals.dplus.value }]]),
+    monday
+  );
 
 const Meters = ({ value }: { value: number }) => (
   <NumberFormatter value={Math.round(value)} thousandSeparator=" " suffix=" m" />
@@ -80,7 +89,9 @@ export default function WeekCharts() {
         year={plan?.year ?? null}
         day={badgeDay}
       />
-      <Deferred resolve={data}>{(week) => week && <ActiveAlerts metrics={week.metrics} />}</Deferred>
+      <Deferred resolve={data}>
+        {(week) => week && <ActiveAlerts metrics={shownMetrics(week, plan, monday)} />}
+      </Deferred>
       {plan && (
         <>
           <SectionLabel>Séances</SectionLabel>
@@ -93,7 +104,7 @@ export default function WeekCharts() {
         fallback={PageLoader}
         error={<AsyncError title="Impossible de charger les données de la semaine" />}
       >
-        {(week) => week && <MetricSections metrics={week.metrics} daily />}
+        {(week) => week && <MetricSections metrics={shownMetrics(week, plan, monday)} daily />}
       </Deferred>
     </Stack>
   );

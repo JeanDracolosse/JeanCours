@@ -104,6 +104,11 @@ export function MetricCard({ metric, daily }: { metric: Metric; daily: boolean }
             )}
           </div>
           <Group gap="xs" wrap="nowrap">
+            {metric.level === "planned" && (
+              <Badge variant="light" color="gray">
+                prévu
+              </Badge>
+            )}
             {threshold && (
               <Badge variant="light" color={levelColor(metric.level)}>
                 seuil {threshold.display}

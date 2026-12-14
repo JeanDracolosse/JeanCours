@@ -1,5 +1,5 @@
 // What the pages pick from the backend's metrics. No text is built here: labels and values keep their `display`.
-import type { Metric, ThresholdLine } from "~/interfaces";
+import type { Level, Metric, ThresholdLine } from "~/interfaces";
 
 const RANK = { red: 0, orange: 1 } as const;
 
@@ -16,6 +16,41 @@ export const activeThreshold = (metric: Metric): ThresholdLine | undefined =>
     : metric.thresholds.find((line) => line.level === metric.level);
 
 export type Amount = { hours: number; dplus: number };
+
+// How far over a shock week's plan its hours and D+ may go and stay « prévu ».
+export const SHOCK_MARGIN = 0.1;
+// The metrics a shock week may excuse, by amount.
+const SHOCK_METRICS: Record<string, keyof Amount> = { hours: "hours", dplus: "dplus" };
+
+/**
+ * Hours and D+ of a shock week: orange or red becomes « planned » while done stays within SHOCK_MARGIN over the plan.
+ * The only level the front judges: the backend has no plan.
+ * @param plans Each shock week's plan, by Monday.
+ * @param done What each week did, by Monday.
+ * @param shown Monday of the week the cards show.
+ */
+export function withShockWeeks(
+  metrics: Metric[],
+  plans: Map<string, Amount>,
+  done: Map<string, Amount>,
+  shown: string
+): Metric[] {
+  const levelOf = (key: keyof Amount, monday: string, level: Level | null): Level | null => {
+    const plan = plans.get(monday);
+    const did = done.get(monday);
+    const excused = plan && did && did[key] <= plan[key] * (1 + SHOCK_MARGIN);
+    return excused && (level === "orange" || level === "red") ? "planned" : level;
+  };
+  return metrics.map((metric) => {
+    const key = SHOCK_METRICS[metric.id];
+    if (!key) return metric;
+    return {
+      ...metric,
+      level: levelOf(key, shown, metric.level),
+      series: metric.series.map((point) => ({ ...point, level: levelOf(key, point.x, point.level) })),
+    };
+  });
+}
 
 /**
  * What is left of the week's plan.

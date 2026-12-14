@@ -53,6 +53,17 @@ describe("weekBlocks", () => {
     ]);
   });
 
+  it("whenWeekBlocks_thenLongRunCarriesItsNutrition", () => {
+    // Given
+    const week = planWeek(30);
+
+    // When
+    const long = weekBlocks(week).at(-1)!.items[0];
+
+    // Then
+    expect(long).toEqual({ kind: "longue", text: "4h · 1500 D+", detail: "80 g/h" });
+  });
+
   it("whenWeekBlocks_thenStrengthSessionsLinkToTheRenfoPage", () => {
     // Given
     const week = planWeek(30);

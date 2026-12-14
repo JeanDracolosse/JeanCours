@@ -199,6 +199,87 @@ describe("toSeasonPlan", () => {
     expect(weeks.map((entry) => entry.strength)).toEqual([["A-1"], ["mixte-1"], []]);
   });
 
+  it("whenToSeasonPlan_thenLongRunNutritionIsKept", () => {
+    // Given
+    const file = seasonFile({
+      phases: [
+        {
+          nom: "Base",
+          semaines: [
+            week({
+              seances: [
+                { type: "qualite", label: "R · 8×200 m" },
+                { type: "longue", label: "3h", nutrition: "60 g/h" },
+              ],
+            }),
+            week(),
+            week(),
+          ],
+        },
+      ],
+    });
+
+    // When
+    const weeks = parse(file).weeks;
+
+    // Then
+    expect(weeks.map((entry) => entry.long_nutrition)).toEqual(["60 g/h", null, null]);
+  });
+
+  it("whenToSeasonPlan_thenNutritionOtherThanTextThrows", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m" },
+        { type: "longue", label: "3h", nutrition: 60 as unknown as string },
+      ],
+    });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : « nutrition » doit être un texte, comme « 60 g/h »");
+  });
+
+  it("whenToSeasonPlan_thenNutritionOnTheQualitySessionThrows", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m", nutrition: "30 g/h" },
+        { type: "longue", label: "3h" },
+      ],
+    });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : « nutrition » ne va que sur la séance « longue »");
+  });
+
+  it("whenToSeasonPlan_thenShockWeeksAreMarked", () => {
+    // Given
+    const file = seasonFile({ phases: [{ nom: "Base", semaines: [week(), week({ choc: true }), week()] }] });
+
+    // When
+    const weeks = parse(file).weeks;
+
+    // Then
+    expect(weeks.map((entry) => entry.shock)).toEqual([false, true, false]);
+  });
+
+  it("whenToSeasonPlan_thenShockOtherThanTrueOrFalseThrows", () => {
+    // Given
+    const file = oneWeek({ choc: "oui" as unknown as boolean });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : « choc » doit être true ou false");
+  });
+
   it("whenToSeasonPlan_thenRaceOutsideTheLastWeekThrows", () => {
     // Given
     const file = seasonFile({ jour_j: "2027-01-03" });
