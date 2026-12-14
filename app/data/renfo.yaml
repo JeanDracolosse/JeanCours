@@ -737,3 +737,153 @@ seances:
         consignes:
           - Entretien
         progression: Sol → banc → pause 2 s
+  Myrtl:
+    titre: Routine Myrtl · hanches
+    duree: 10 min
+    echauffement: "Au calme, le midi d'un jour tranquille ou avant une sortie facile. Enchaîne les exercices sans repos, une jambe puis l'autre."
+    exercices:
+      - nom: Clam (coquillage)
+        series: 1×10/côté
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps, élastique en option
+        consignes:
+          - Couché sur le côté, genoux pliés, ouvre le genou du dessus sans rouler le bassin
+      - nom: Élévation latérale de la jambe
+        series: 1×10/côté
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Couché sur le côté, jambe du dessus tendue, monte sans basculer vers l'arrière
+      - nom: Donkey kick
+        series: 1×10/côté
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, genou plié à 90°, pousse le pied vers le plafond
+      - nom: Donkey whip
+        series: 1×10/côté
+        tempo: Fluide
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, la jambe part sur le côté puis fouette vers l'arrière
+      - nom: Fire hydrant
+        series: 1×10/côté
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, ouvre le genou plié sur le côté, dos immobile
+      - nom: Jambe de haie vers l'avant puis vers l'arrière
+        series: 1×10/côté dans chaque sens
+        tempo: Fluide
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, le genou dessine un grand cercle comme pour passer une haie
+      - nom: Cercles de genou
+        series: 1×10/côté dans chaque sens
+        tempo: Fluide
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, petits cercles avec le genou, bassin fixe
+  Lunge Matrix:
+    titre: Lunge Matrix + leg swings · échauffement
+    duree: 8 min
+    echauffement: "Avant la séance Daniels et avant la sortie longue. Amplitude confortable, jamais de douleur au genou."
+    exercices:
+      - nom: Fente avant, bras au-dessus de la tête
+        series: 1×5/jambe
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Grand pas, buste droit, pousse pour revenir
+      - nom: Fente avant avec rotation du buste
+        series: 1×5/jambe
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Tourne le buste du côté de la jambe avant
+      - nom: Fente latérale
+        series: 1×5/jambe
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Pieds parallèles, fesses vers l'arrière, l'autre jambe tendue
+      - nom: Fente arrière, bras vers le haut
+        series: 1×5/jambe
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Grand pas en arrière, étire la hanche de la jambe arrière
+      - nom: Fente en rotation
+        series: 1×5/jambe
+        tempo: Contrôlé
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Pivote sur un pied et pose l'autre derrière, à 135°
+      - nom: Leg swings avant-arrière
+        series: 1×10/jambe
+        tempo: Fluide
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Une main contre un mur, la jambe balance comme un pendule
+      - nom: Leg swings latéraux
+        series: 1×10/jambe
+        tempo: Fluide
+        repos: enchaîné
+        charge: Poids du corps
+        consignes:
+          - Face au mur, la jambe passe devant l'autre puis s'ouvre sur le côté
+  Core:
+    titre: Core · le soir des jours de course
+    duree: 15 min
+    echauffement: "Le soir, après la course du midi. Pas après une séance A, qui gaine déjà."
+    exercices:
+      - nom: Planche
+        series: 3×45 s
+        tempo: Statique
+        repos: 30 s
+        charge: Poids du corps
+        consignes:
+          - Corps aligné, serre les fessiers, ne creuse pas
+        progression: 30 s → 60 s, puis pieds sur la demi-sphère
+      - nom: Gainage latéral
+        series: 3×30 s/côté
+        tempo: Statique
+        repos: 30 s
+        charge: Poids du corps
+        consignes:
+          - Hanches hautes, épaule au-dessus du coude
+        progression: 30 s → 45 s, puis jambe du dessus levée
+      - nom: Dead bug
+        series: 3×10
+        tempo: Lent
+        repos: 30 s
+        charge: Poids du corps
+        consignes:
+          - Sur le dos, bas du dos collé au sol, bras et jambe opposés s'allongent
+      - nom: Bird dog
+        series: 3×8/côté
+        tempo: Pause 2 s
+        repos: 30 s
+        charge: Poids du corps
+        consignes:
+          - À quatre pattes, bras et jambe opposés tendus, bassin fixe
+      - nom: Pont fessier sur une jambe
+        series: 2×10/jambe
+        tempo: Pause 2 s en haut
+        repos: 30 s
+        charge: Poids du corps
+        consignes:
+          - Bassin de niveau, pousse dans le talon
