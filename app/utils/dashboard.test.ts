@@ -68,17 +68,20 @@ describe("remaining", () => {
     expect(left).toEqual({ hours: 3.5, dplus: 1100 });
   });
 
-  it("whenRemaining_thenSubtractsTheLongRunAndStopsAtZero", () => {
+  it("whenRemaining_thenSubtractsTheTickedSessionsAndStopsAtZero", () => {
     // Given
     const plan = { hours: 6, dplus: 1500 };
     const done = { hours: 2.5, dplus: 400 };
-    const longRun = { hours: 2.25, dplus: 1200 };
+    const ticked = [
+      { hours: 1, dplus: 0 },
+      { hours: 2.25, dplus: 1200 },
+    ];
 
     // When
-    const left = remaining(plan, done, longRun);
+    const left = remaining(plan, done, ticked);
 
     // Then
-    expect(left).toEqual({ hours: 1.25, dplus: 0 });
+    expect(left).toEqual({ hours: 0.25, dplus: 0 });
   });
 });
 

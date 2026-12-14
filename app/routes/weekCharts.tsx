@@ -8,12 +8,12 @@ import { ProgressCard } from "~/components/dashboard/progressCard";
 import { SessionBlocks } from "~/components/dashboard/sessionBlocks";
 import { Card, SectionLabel } from "~/components/dashboard/ui";
 import type { PlanWeek, WeekDashboard } from "~/interfaces";
-import { remaining, withShockWeeks } from "~/utils/dashboard";
+import { type Amount, remaining, withShockWeeks } from "~/utils/dashboard";
 import { formatHoursMinutes } from "~/utils/hours";
 import { addDays, isoWeekRange, weekChartsPath } from "~/utils/isoWeek";
 import { getWeekDashboard } from "~/utils/mongo";
 import { planWeekFor, todayUtc } from "~/utils/plan";
-import { longRunAmount, weekBlocks } from "~/utils/sessions";
+import { weekBlocks } from "~/utils/sessions";
 
 const monthDate = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
@@ -44,10 +44,10 @@ const Meters = ({ value }: { value: number }) => (
 );
 
 /** The plan's totals against what is done, and the « Reste » card. */
-function PlanTotals({ plan, week, longDone }: { plan: PlanWeek; week: WeekDashboard | null; longDone: boolean }) {
+function PlanTotals({ plan, week, ticked }: { plan: PlanWeek; week: WeekDashboard | null; ticked: Amount[] }) {
   const done = { hours: week?.totals.hours.value ?? 0, dplus: week?.totals.dplus.value ?? 0 };
   const target = { hours: plan.run_hours, dplus: plan.elevation_gain_m };
-  const left = remaining(target, done, longDone ? longRunAmount(plan.long_description) : undefined);
+  const left = remaining(target, done, ticked);
   return (
     <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
       <Card>
@@ -76,7 +76,11 @@ function PlanTotals({ plan, week, longDone }: { plan: PlanWeek; week: WeekDashbo
 
 export default function WeekCharts() {
   const { data, plan, today, monday } = useLoaderData<typeof loader>();
-  const [longDone, setLongDone] = useState(false);
+  // Indexes of the session blocks ticked on the page.
+  const [ticked, setTicked] = useState<number[]>([]);
+  const blocks = plan ? weekBlocks(plan) : [];
+  const toggle = (i: number) => setTicked(ticked.includes(i) ? ticked.filter((j) => j !== i) : [...ticked, i]);
+  const tickedAmounts = blocks.flatMap((block, i) => (ticked.includes(i) && block.amount ? [block.amount] : []));
   // Days to the race from today in the current week, from the Monday in any other.
   const badgeDay = monday <= today && today <= addDays(monday, 6) ? today : monday;
 
@@ -95,8 +99,8 @@ export default function WeekCharts() {
       {plan && (
         <>
           <SectionLabel>Séances</SectionLabel>
-          <SessionBlocks blocks={weekBlocks(plan)} longDone={longDone} onToggleLong={() => setLongDone(!longDone)} />
-          <Deferred resolve={data}>{(week) => <PlanTotals plan={plan} week={week} longDone={longDone} />}</Deferred>
+          <SessionBlocks blocks={blocks} ticked={ticked} onToggle={toggle} />
+          <Deferred resolve={data}>{(week) => <PlanTotals plan={plan} week={week} ticked={tickedAmounts} />}</Deferred>
         </>
       )}
       <Deferred

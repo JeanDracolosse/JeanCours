@@ -59,8 +59,17 @@ export type SeasonDashboard = {
 };
 
 // Hand-written season files, as parsed: app/data/saisons/*.yaml (keys in French).
-// nutrition: long run only, as written (« 60 g/h »). renfo: quality session only, the strength done the same evening.
-export type SeasonFileSession = { type: "qualite" | "longue"; label: string; nutrition?: string; renfo?: string[] };
+// heures, dplus: the session's amounts, counted in « Reste » once clicked; heures is required except on the race.
+// label: required on the quality session. nutrition: long run only, as written (« 60 g/h »).
+// renfo: quality session only, the strength done the same evening.
+export type SeasonFileSession = {
+  type: "qualite" | "longue";
+  label?: string;
+  heures?: number;
+  dplus?: number;
+  nutrition?: string;
+  renfo?: string[];
+};
 
 export type SeasonFileWeek = {
   heures: number;
@@ -123,6 +132,9 @@ export type StrengthLibrary = {
   sessions: StrengthSession[];
 };
 
+// A run session of the plan: "" and 0 when the file gives none (hours: the race only).
+export type PlanSession = { label: string; hours: number; dplus: number };
+
 // One plan week, flattened for the components.
 export type PlanWeek = {
   // The season's race year.
@@ -133,8 +145,8 @@ export type PlanWeek = {
   run_hours: number;
   elevation_gain_m: number;
   quality_type: string;
-  quality_session: string;
-  long_description: string;
+  quality: PlanSession;
+  long: PlanSession;
   // The long run's nutrition as written (« 60 g/h »), null when none.
   long_nutrition: string | null;
   // Strength sessions of app/data/renfo.yaml, by name: with the quality session, and on another day.

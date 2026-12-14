@@ -70,9 +70,10 @@ export function withShockWeeks(
 
 /**
  * What is left of the week's plan.
- * @param longRun The long run, once ticked on the page: counted as done.
+ * @param ticked The sessions ticked on the page: counted as done.
  */
-export function remaining(plan: Amount, done: Amount, longRun?: Amount): Amount {
-  const left = (key: keyof Amount) => Math.max(0, plan[key] - done[key] - (longRun?.[key] ?? 0));
+export function remaining(plan: Amount, done: Amount, ticked: Amount[] = []): Amount {
+  const tickedSum = (key: keyof Amount) => ticked.reduce((total, session) => total + session[key], 0);
+  const left = (key: keyof Amount) => Math.max(0, plan[key] - done[key] - tickedSum(key));
   return { hours: left("hours"), dplus: left("dplus") };
 }

@@ -23,7 +23,8 @@ phases:
             label: R · 8×200 m récup 200 m trot
             renfo: [Base A] # le même soir
           - type: longue
-            label: 2h15 · 700 D+
+            heures: 2.25
+            dplus: 700
             nutrition: 40 g/h
         renfo: [Base B] # un autre jour
 ```
@@ -33,11 +34,11 @@ phases:
 | Clé | Contenu |
 |---|---|
 | `heures`, `dplus` | Volume de course prévu |
-| `seances` | Une séance `type: qualite` et une `type: longue`, chacune avec son `label`. La `longue` peut avoir une `nutrition` (« 40 g/h »), affichée sous son label telle qu'écrite. Absente : rien n'est affiché |
+| `seances` | Une séance `type: qualite` (avec un `label`) et une `type: longue` (`label` facultatif). Chacune a des `heures` (obligatoires, décimales : 2.25 pour 2 h 15 ; seule la `longue` de la dernière semaine, la course, n'en a pas : elle ne compte pas dans le volume) et peut avoir un `dplus` : affichés avant le label, et un clic sur sa carte les compte dans « Reste ». La `longue` peut avoir une `nutrition` (« 40 g/h »), affichée sous son label telle qu'écrite. Absente : rien n'est affiché |
 | `renfo` | Séances de `renfo.yaml` par leur nom, en liste : `[Base B]`. Sous la séance `qualite` : faites le même soir. Au niveau de la semaine : un autre jour, chacune à part. Absent : pas de renfo |
 | `choc` | `true` pour une semaine de choc : ses alertes Heures et D+ affichent « prévu » au lieu d'orange ou rouge, tant que le fait ne dépasse pas le plan de plus de 10 %. Absent : semaine normale |
 
-Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : « 2h15 · 700 D+ » ou « Back-to-back 2h15 + 1h15 », sans la nutrition, qui va dans `nutrition`.
+Le `label` de la séance `qualite` : une lettre R, I, T ou M en tête en fait une séance Daniels ; sinon c'est un footing (« Footing facile… »). Le `label` de la `longue` : ce qui reste une fois les heures et le D+ dans leurs champs (« de nuit · descente ciblée 15' »), sans la nutrition, qui va dans `nutrition`. Un back-to-back garde son découpage dans le label (« Back-to-back 2h15 + 1h15 », `heures: 3.5`).
 
 ## Renfo
 

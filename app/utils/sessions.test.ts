@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { planFor } from "./plan";
-import { longRunAmount, weekBlocks } from "./sessions";
+import { sessionText, weekBlocks } from "./sessions";
 
-describe("longRunAmount", () => {
+describe("sessionText", () => {
   it.each([
-    ["2h15 · 700 D+", { hours: 2.25, dplus: 700 }],
-    ["Back-to-back 8h + 3h", { hours: 11, dplus: 0 }],
-    ["6h de nuit (départ 1 h) · 2500 D+", { hours: 6, dplus: 2500 }],
-    ["9h · 3000 D+ · descente ciblée 30'", { hours: 9, dplus: 3000 }],
-  ])("whenLongRunAmount_thenReadsHoursAndElevationOf %s", (label, expected) => {
+    [{ label: "de nuit", hours: 6, dplus: 2500 }, "6 h · 2500 D+ · de nuit"],
+    [{ label: "", hours: 2.25, dplus: 700 }, "2 h 15 · 700 D+"],
+    [{ label: "R · 8×200 m", hours: 1, dplus: 0 }, "1 h · R · 8×200 m"],
+  ])("whenSessionText_thenAmountsThenLabel %#", (session, expected) => {
     // Given
-    const text = label;
+    const input = session;
 
     // When
-    const amount = longRunAmount(text);
+    const text = sessionText(input);
 
     // Then
-    expect(amount).toEqual(expected);
+    expect(text).toBe(expected);
   });
 });
 
@@ -32,10 +31,21 @@ describe("weekBlocks", () => {
 
     // Then
     expect(blocks.map((block) => block.items.map((item) => `${item.kind}: ${item.text}`))).toEqual([
-      ["daniels: R · 8×200 m récup 200 m trot", "renfo: Base A"],
+      ["daniels: 1 h · R · 8×200 m récup 200 m trot", "renfo: Base A"],
       ["renfo: Base B"],
-      ["longue: 2h15 · 700 D+"],
+      ["longue: 2 h 15 · 700 D+"],
     ]);
+  });
+
+  it("whenWeekBlocks_thenRunBlocksCarryTheirAmounts", () => {
+    // Given
+    const week = planWeek(1);
+
+    // When
+    const amounts = weekBlocks(week).map((block) => block.amount);
+
+    // Then
+    expect(amounts).toEqual([week.quality, undefined, { label: "", hours: 2.25, dplus: 700 }]);
   });
 
   it("whenWeekBlocks_thenAloneSessionStaysApartFromTheDanielsSession", () => {
@@ -47,9 +57,9 @@ describe("weekBlocks", () => {
 
     // Then
     expect(blocks.map((block) => block.items.map((item) => item.text))).toEqual([
-      ["T · 4×1 km récup 1'", "Affûtage A légère"],
+      ["1 h · T · 4×1 km récup 1'", "Affûtage A légère"],
       ["Spécifique haut du corps"],
-      ["4h · 1500 D+"],
+      ["4 h · 1500 D+"],
     ]);
   });
 
@@ -61,7 +71,7 @@ describe("weekBlocks", () => {
     const long = weekBlocks(week).at(-1)!.items[0];
 
     // Then
-    expect(long).toEqual({ kind: "longue", text: "4h · 1500 D+", detail: "80 g/h" });
+    expect(long).toEqual({ kind: "longue", text: "4 h · 1500 D+", detail: "80 g/h" });
   });
 
   it("whenWeekBlocks_thenStrengthSessionsLinkToTheRenfoPage", () => {

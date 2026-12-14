@@ -1,25 +1,21 @@
 // The plan's sessions as the pages show them: grouped in blocks, no day attached, texts as the file writes them.
-import type { PlanWeek } from "~/interfaces";
+import type { PlanSession, PlanWeek } from "~/interfaces";
+import { formatHoursMinutes } from "./hours";
 
 export type SessionKind = "daniels" | "renfo" | "longue" | "footing";
 
 // `to`: where the session is written out in full (strength sessions only). `detail`: the long run's nutrition.
 export type SessionItem = { kind: SessionKind; text: string; to?: string; detail?: string };
 
-/**
- * Hours and D+ written in a long run's label: every « 2h15 » adds up (back-to-back), « 700 D+ » is the elevation.
- * @example longRunAmount("2h15 · 700 D+") → { hours: 2.25, dplus: 700 }
- */
-export function longRunAmount(label: string): { hours: number; dplus: number } {
-  const hours = [...label.matchAll(/(\d+)h(\d{2})?/g)].reduce(
-    (total, [, h, m]) => total + Number(h) + Number(m ?? 0) / 60,
-    0
-  );
-  return { hours, dplus: Number(label.match(/(\d+)\s*D\+/)?.[1] ?? 0) };
-}
+// Sessions done together. `amount`: the run session's hours and D+, counted in « Reste » once its card is clicked.
+export type SessionBlock = { items: SessionItem[]; amount?: PlanSession };
 
-// Sessions done together.
-export type SessionBlock = { items: SessionItem[] };
+/**
+ * A run session's amounts, then its label.
+ * @example sessionText({ label: "de nuit", hours: 6, dplus: 2500 }) → "6 h · 2500 D+ · de nuit"
+ */
+export const sessionText = ({ label, hours, dplus }: PlanSession) =>
+  [hours && formatHoursMinutes(hours), dplus && `${dplus} D+`, label].filter(Boolean).join(" · ");
 
 /**
  * The blocks of a plan week: the Daniels session with its strength sessions the same evening, each other strength
@@ -36,17 +32,19 @@ export function weekBlocks(week: PlanWeek): SessionBlock[] {
   const separate = week.strength.map(strength);
   return [
     {
-      items: [{ kind: week.quality_type ? "daniels" : "footing", text: week.quality_session }, ...evening],
+      items: [{ kind: week.quality_type ? "daniels" : "footing", text: sessionText(week.quality) }, ...evening],
+      amount: week.quality,
     },
     ...separate.map((item) => ({ items: [item] })),
     {
       items: [
         {
           kind: "longue" as const,
-          text: week.long_description,
+          text: sessionText(week.long),
           ...(week.long_nutrition && { detail: week.long_nutrition }),
         },
       ],
+      amount: week.long,
     },
   ];
 }

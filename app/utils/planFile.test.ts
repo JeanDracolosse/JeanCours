@@ -21,8 +21,8 @@ const week = (fields: Partial<SeasonFileWeek> = {}): SeasonFileWeek => ({
   heures: 6,
   dplus: 1000,
   seances: [
-    { type: "qualite", label: "R · 8×200 m" },
-    { type: "longue", label: "2h" },
+    { type: "qualite", label: "R · 8×200 m", heures: 1 },
+    { type: "longue", label: "2h", heures: 2 },
   ],
   renfo: ["Base A"],
   ...fields,
@@ -40,8 +40,8 @@ const seasonFile = (fields: Partial<SeasonFile> = {}): SeasonFile => ({
         week(),
         week({
           seances: [
-            { type: "longue", label: "3h" },
-            { type: "qualite", label: "Footing facile" },
+            { type: "longue", label: "3h", heures: 3 },
+            { type: "qualite", label: "Footing facile", heures: 1 },
           ],
           renfo: ["Base B"],
         }),
@@ -138,7 +138,76 @@ describe("toSeasonPlan", () => {
     const second = parse(file).weeks[1];
 
     // Then
-    expect([second.quality_session, second.long_description]).toEqual(["Footing facile", "3h"]);
+    expect([second.quality.label, second.long.label]).toEqual(["Footing facile", "3h"]);
+  });
+
+  it("whenToSeasonPlan_thenMissingDplusIsZero", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m", heures: 1 },
+        { type: "longue", heures: 2.25, dplus: 700 },
+      ],
+    });
+
+    // When
+    const week = parse(file).weeks[0];
+
+    // Then
+    expect([week.quality, week.long]).toEqual([
+      { label: "R · 8×200 m", hours: 1, dplus: 0 },
+      { label: "", hours: 2.25, dplus: 700 },
+    ]);
+  });
+
+  it("whenToSeasonPlan_thenSessionWithoutHoursThrows", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "R · 8×200 m" },
+        { type: "longue", label: "2h", heures: 2 },
+      ],
+    });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : la séance « qualite » doit avoir des « heures »");
+  });
+
+  it("whenToSeasonPlan_thenRaceNeedsNoHours", () => {
+    // Given
+    const file = oneWeek({
+      seances: [
+        { type: "qualite", label: "Footing facile", heures: 1 },
+        { type: "longue", label: "Jour J" },
+      ],
+    });
+
+    // When
+    const race = parse(file).weeks[0].long;
+
+    // Then
+    expect(race).toEqual({ label: "Jour J", hours: 0, dplus: 0 });
+  });
+
+  it("whenToSeasonPlan_thenLongRunWithoutHoursBeforeTheRaceThrows", () => {
+    // Given
+    const file = seasonFile({
+      phases: [
+        {
+          nom: "Base",
+          semaines: [week({ seances: [week().seances[0], { type: "longue", label: "3h" }] }), week(), week()],
+        },
+      ],
+    });
+
+    // When
+    const run = () => parse(file);
+
+    // Then
+    expect(run).toThrow("test.yaml, S1 : la séance « longue » doit avoir des « heures »");
   });
 
   it("whenToSeasonPlan_thenQualityTypeIsTheFirstLetter", () => {
@@ -151,8 +220,8 @@ describe("toSeasonPlan", () => {
         parse(
           oneWeek({
             seances: [
-              { type: "qualite", label },
-              { type: "longue", label: "2h" },
+              { type: "qualite", label, heures: 1 },
+              { type: "longue", label: "2h", heures: 2 },
             ],
           })
         ).weeks[0].quality_type
@@ -177,8 +246,8 @@ describe("toSeasonPlan", () => {
     // Given
     const file = oneWeek({
       seances: [
-        { type: "qualite", label: "R · 8×200 m", renfo: ["Base A"] },
-        { type: "longue", label: "2h" },
+        { type: "qualite", label: "R · 8×200 m", heures: 1, renfo: ["Base A"] },
+        { type: "longue", label: "2h", heures: 2 },
       ],
       renfo: ["Base B"],
     });
@@ -194,8 +263,8 @@ describe("toSeasonPlan", () => {
     // Given
     const file = oneWeek({
       seances: [
-        { type: "qualite", label: "R · 8×200 m" },
-        { type: "longue", label: "2h", renfo: ["Base A"] },
+        { type: "qualite", label: "R · 8×200 m", heures: 1 },
+        { type: "longue", label: "2h", heures: 2, renfo: ["Base A"] },
       ],
     });
 
@@ -215,8 +284,8 @@ describe("toSeasonPlan", () => {
           semaines: [
             week({
               seances: [
-                { type: "qualite", label: "R · 8×200 m" },
-                { type: "longue", label: "3h", nutrition: "60 g/h" },
+                { type: "qualite", label: "R · 8×200 m", heures: 1 },
+                { type: "longue", label: "3h", heures: 3, nutrition: "60 g/h" },
               ],
             }),
             week(),
@@ -237,8 +306,8 @@ describe("toSeasonPlan", () => {
     // Given
     const file = oneWeek({
       seances: [
-        { type: "qualite", label: "R · 8×200 m" },
-        { type: "longue", label: "3h", nutrition: 60 as unknown as string },
+        { type: "qualite", label: "R · 8×200 m", heures: 1 },
+        { type: "longue", label: "3h", heures: 3, nutrition: 60 as unknown as string },
       ],
     });
 
@@ -253,8 +322,8 @@ describe("toSeasonPlan", () => {
     // Given
     const file = oneWeek({
       seances: [
-        { type: "qualite", label: "R · 8×200 m", nutrition: "30 g/h" },
-        { type: "longue", label: "3h" },
+        { type: "qualite", label: "R · 8×200 m", heures: 1, nutrition: "30 g/h" },
+        { type: "longue", label: "3h", heures: 3 },
       ],
     });
 
@@ -322,22 +391,22 @@ describe("toSeasonPlan", () => {
 
   it("whenToSeasonPlan_thenMissingLongRunThrows", () => {
     // Given
-    const file = oneWeek({ seances: [{ type: "qualite", label: "R · 8×200 m" }] });
+    const file = oneWeek({ seances: [{ type: "qualite", label: "R · 8×200 m", heures: 1 }] });
 
     // When
     const run = () => parse(file);
 
     // Then
-    expect(run).toThrow("une séance « longue » avec un label");
+    expect(run).toThrow("« seances » doit avoir une séance « longue »");
   });
 
   it("whenToSeasonPlan_thenUnknownSessionTypeThrows", () => {
     // Given
     const file = oneWeek({
       seances: [
-        { type: "qualite", label: "R" },
-        { type: "longue", label: "2h" },
-        { type: "footing" as "longue", label: "1h" },
+        { type: "qualite", label: "R", heures: 1 },
+        { type: "longue", label: "2h", heures: 2 },
+        { type: "footing" as "longue", label: "1h", heures: 1 },
       ],
     });
 

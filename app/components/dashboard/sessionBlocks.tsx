@@ -5,31 +5,32 @@ import type { SessionBlock } from "~/utils/sessions";
 import { Card, SessionTag } from "./ui";
 
 /**
- * One card per block of sessions, no day. A click on the long run's card counts it in the « Reste » card (page state
- * only, nothing is saved).
+ * One card per block of sessions, no day. A click on a card with hours or D+ counts it in the « Reste » card (page
+ * state only, nothing is saved).
+ * @param props.ticked Indexes of the ticked blocks.
  */
 export function SessionBlocks({
   blocks,
-  longDone,
-  onToggleLong,
+  ticked,
+  onToggle,
 }: {
   blocks: SessionBlock[];
-  longDone: boolean;
-  onToggleLong: () => void;
+  ticked: number[];
+  onToggle: (index: number) => void;
 }) {
   return (
     <SimpleGrid cols={{ base: 1, sm: 2, md: blocks.length }} spacing="md">
       {blocks.map((block, i) => {
-        const isLong = block.items.some((item) => item.kind === "longue");
+        const tickable = Boolean(block.amount?.hours || block.amount?.dplus);
         return (
           <Card
             key={i}
-            onClick={isLong ? onToggleLong : undefined}
+            onClick={tickable ? () => onToggle(i) : undefined}
             style={
-              isLong
+              tickable
                 ? {
                     cursor: "pointer",
-                    ...(longDone && { borderColor: "var(--mantine-primary-color-filled)", borderWidth: 2 }),
+                    ...(ticked.includes(i) && { borderColor: "var(--mantine-primary-color-filled)", borderWidth: 2 }),
                   }
                 : undefined
             }
